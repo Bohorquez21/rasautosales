@@ -1,0 +1,197 @@
+/*
+  Builds the parts of the site that search engines and AI assistants need:
+    inventory/<slug>.html   a real, crawlable page per vehicle (pre-rendered)
+    js/routes.js            id -> slug map, so the live site links to real URLs
+    sitemap.xml             every page, with the newest cars first
+    llms.txt                plain-language summary for AI assistants
+  Run: node tools/build-static.mjs
+  Needs SUPABASE_URL and SUPABASE_ANON_KEY in the environment.
+*/
+import { writeFile, mkdir, rm, readFile } from "node:fs/promises";
+import path from "node:path";
+
+const URL_BASE = (process.env.SITE_URL || "https://rasauto51.com").replace(/\/$/, "");
+const SB = process.env.SUPABASE_URL, KEY = process.env.SUPABASE_ANON_KEY;
+if (!SB || !KEY) { console.error("Set SUPABASE_URL and SUPABASE_ANON_KEY"); process.exit(1); }
+
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => (n == null || n === "" ? "" : "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 }));
+const miles = (n) => (n == null || n === "" ? "" : Number(n).toLocaleString("en-US"));
+const lines = (t) => String(t || "").split(/\n/).map((s) => s.replace(/^\s*[-*•]\s*/, "").trim()).filter(Boolean);
+
+const seen = new Map();
+function slugify(v) {
+  if (seen.has(v.id)) return seen.get(v.id);
+  const base = [v.year, v.make, v.model, v.trim].filter(Boolean).join(" ")
+    .toLowerCase().normalize("NFD").replace(/[^\x00-\x7f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
+  /* the stock number keeps the URL readable and stable across rebuilds */
+  const tail = String(v.stock || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+    || String(v.id).replace(/-/g, "").slice(-6);
+  let slug = (base || "vehicle") + "-" + tail, n = 2;
+  const taken = new Set(seen.values());
+  while (taken.has(slug)) slug = (base || "vehicle") + "-" + tail + "-" + n++;
+  seen.set(v.id, slug);
+  return slug;
+}
+
+async function api(q) {
+  const r = await fetch(SB.replace(/\/$/, "") + "/rest/v1/" + q, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } });
+  if (!r.ok) throw new Error(q + " -> HTTP " + r.status + " " + (await r.text()).slice(0, 200));
+  return r.json();
+}
+
+const vehicles = await api("vehicles?select=*&status=neq.draft&order=created_at.desc");
+const settingsRow = await api("settings?select=data&id=eq.1").catch(() => []);
+const cfgText = await readFile("js/config.js", "utf8");
+const win = {};
+new Function("window", cfgText)(win);
+const defaults = (win.SITE_CONFIG && win.SITE_CONFIG.dealer) || {};
+const S = { ...defaults, ...((settingsRow[0] && settingsRow[0].data) || {}) };
+
+const live = vehicles.filter((v) => v.status !== "sold");
+const abs = (u) => (/^https?:/.test(u) ? u : URL_BASE + "/" + String(u).replace(/^\//, ""));
+const head = await readFile("vehicle.html", "utf8");
+
+function page(v) {
+  const name = [v.year, v.make, v.model, v.trim].filter(Boolean).join(" ");
+  const short = [v.year, v.make, v.model].filter(Boolean).join(" ");
+  const sold = v.status === "sold";
+  const photos = (v.photos || []).filter((p) => p && p.url);
+  const feats = lines(v.features);
+  const specs = [["Mileage", v.mileage ? miles(v.mileage) + " miles" : ""], ["Trim", v.trim], ["Drivetrain", v.drivetrain],
+    ["Engine", v.engine], ["Transmission", v.transmission], ["Body style", v.body_style], ["Fuel", v.fuel],
+    ["Exterior", v.ext_color], ["Interior", v.int_color], ["Title", v.title_status], ["Stock #", v.stock], ["VIN", v.vin]].filter(([, x]) => x);
+  const title = (sold ? "SOLD: " : "Used ") + name + " for Sale in " + S.city + ", " + S.state + " | " + S.name;
+  const desc = name + (v.mileage ? ", " + miles(v.mileage) + " miles" : "") + (v.price ? ", " + money(v.price) : "") + ". " +
+    (v.as_is ? "Sold as-is." : "Financing with SSN or ITIN. 3-Month / 3,000-Mile Drivetrain Warranty, extended warranties available when you finance.") +
+    " " + S.name + ", " + S.city + ". Hablamos español.";
+  const url = URL_BASE + "/inventory/" + slugify(v) + ".html";
+
+  const ld = {
+    "@context": "https://schema.org", "@type": "Car", name,
+    vehicleIdentificationNumber: v.vin || undefined,
+    brand: { "@type": "Brand", name: v.make }, model: v.model, vehicleModelDate: String(v.year || ""),
+    vehicleConfiguration: v.trim || undefined, bodyType: v.body_style || undefined, color: v.ext_color || undefined,
+    driveWheelConfiguration: v.drivetrain || undefined, vehicleTransmission: v.transmission || undefined,
+    vehicleEngine: v.engine ? { "@type": "EngineSpecification", name: v.engine } : undefined,
+    fuelType: v.fuel || undefined, itemCondition: "https://schema.org/UsedCondition",
+    mileageFromOdometer: v.mileage ? { "@type": "QuantitativeValue", value: Number(v.mileage), unitCode: "SMI" } : undefined,
+    image: photos.map((p) => abs(p.url)), description: desc, url,
+    offers: { "@type": "Offer", price: v.price ? Number(v.price) : undefined, priceCurrency: "USD",
+      availability: sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+      url, seller: { "@type": "AutoDealer", name: S.name, telephone: S.phone } }
+  };
+  const crumbs = {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inventory", item: URL_BASE + "/#inventory" },
+      { "@type": "ListItem", position: 2, name: short, item: url }
+    ]
+  };
+
+  /* Pre-rendered body: what a crawler reads before any script runs.
+     public.js replaces it with the live version for people. */
+  const body =
+    '<main class="wrap vd"><nav class="crumbs"><a href="index.html#inventory">Inventory</a><span>/</span><span>' + esc(short) + "</span></nav>" +
+    '<div class="top2"><div class="gallery"><div class="main">' +
+    (photos[0] ? '<img src="' + esc(photos[0].url) + '" alt="' + esc(name) + '" width="960" height="720">' : "") +
+    "</div></div><aside class=\"vd-info\"><h1>" + esc(short) + "</h1>" +
+    '<p class="sub">' + esc([v.trim, v.drivetrain, v.mileage ? miles(v.mileage) + " miles" : ""].filter(Boolean).join(" · ")) + "</p>" +
+    '<p class="price">' + (sold ? "Sold" : v.price ? money(v.price) : "Call for price") + "</p>" +
+    (sold ? "" : '<div class="acts"><a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a>' +
+      '<a class="btn btn-sm" href="tel:+1' + String(S.phone || "").replace(/\D/g, "").slice(-10) + '">Call ' + esc(S.phone) + "</a></div>") +
+    "</aside></div>" +
+    '<section class="sec"><h2>The details</h2><dl class="specs">' + specs.map(([k, x]) => "<div><dt>" + esc(k) + "</dt><dd>" + esc(x) + "</dd></div>").join("") + "</dl></section>" +
+    (feats.length ? '<section class="sec"><h2>What it has</h2><ul class="feat">' + feats.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul></section>" : "") +
+    (v.description ? '<section class="sec"><h2>About this car</h2><p class="lead">' + esc(v.description) + "</p></section>" : "") +
+    (v.as_is ? "" : '<section class="sec"><h2>Why buy from us</h2><p class="lead">' + esc(S.whyBuy) + "</p></section>") +
+    "</main>";
+
+  return head
+    .replace("<title>Used Car for Sale | R.A.S. Auto Sales, Pittsburgh PA</title>", "<title>" + esc(title) + "</title>")
+    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">')
+    .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(title) + '">')
+    .replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(desc) + '">')
+    .replace("<head>", '<head>\n  <base href="../">')
+    .replace('<meta name="robots" content="noindex, follow">', '<meta name="robots" content="index, follow">')
+    .replace("</head>",
+      '  <link rel="canonical" href="' + url + '">\n' +
+      (photos[0] ? '  <meta property="og:image" content="' + esc(abs(photos[0].url)) + '">\n' : "") +
+      '  <script type="application/ld+json">' + JSON.stringify(ld) + "</script>\n" +
+      '  <script type="application/ld+json">' + JSON.stringify(crumbs) + "</script>\n</head>")
+    .replace('<div id="site"></div>', '<div id="site">' + body + "</div>\n  <script>window.RAS_VEHICLE_ID=" + JSON.stringify(v.id) + ";</script>");
+}
+
+await rm("inventory", { recursive: true, force: true });
+await mkdir("inventory", { recursive: true });
+const routes = {};
+for (const v of vehicles) {
+  const slug = slugify(v);
+  routes[v.id] = "inventory/" + slug + ".html";
+  await writeFile(path.join("inventory", slug + ".html"), page(v));
+}
+await writeFile("js/routes.js", "/* generated by tools/build-static.mjs */\nwindow.RAS_ROUTES = " + JSON.stringify(routes, null, 0) + ";\n");
+
+/* ---------- sitemap ---------- */
+const today = new Date().toISOString().slice(0, 10);
+const urls = [
+  { loc: URL_BASE + "/", pri: "1.0", freq: "daily" },
+  ...vehicles.filter((v) => v.status !== "sold").map((v) => ({
+    loc: URL_BASE + "/inventory/" + slugify(v) + ".html", pri: "0.8", freq: "weekly",
+    mod: (v.updated_at || v.created_at || "").slice(0, 10) || today
+  }))
+];
+await writeFile("sitemap.xml",
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.map((u) => "  <url><loc>" + u.loc + "</loc><lastmod>" + (u.mod || today) + "</lastmod><changefreq>" + u.freq + "</changefreq><priority>" + u.pri + "</priority></url>").join("\n") +
+  "\n</urlset>\n");
+
+/* ---------- llms.txt ---------- */
+const byBody = {};
+live.forEach((v) => { const k = v.body_style || "Other"; (byBody[k] = byBody[k] || []).push(v); });
+const prices = live.map((v) => Number(v.price) || 0).filter(Boolean);
+const llms = `# ${S.name}
+
+> Family-owned used car dealership and licensed PA State Inspection station at ${S.street}, ${S.city}, ${S.state} ${S.zip}. Serving the Pittsburgh area for over 20 years, in English and Spanish. We sell quality used cars for less, finance buyers with a Social Security number or an ITIN, and include a 3-Month / 3,000-Mile Drivetrain Warranty on every car except as-is specials.
+
+## Key facts
+
+- Name: ${S.name} (also written RAS Auto Sales)
+- Address: ${S.street}, ${S.city}, ${S.state} ${S.zip}, United States
+- Phone (calls): ${S.phone}
+- Text messages: ${S.textPhone || S.phone}
+- Sales hours: ${(S.salesHours || "").replace(/\n/g, "; ")}
+- Service hours: ${(S.serviceHours || "").replace(/\n/g, "; ")}
+- Languages: English and Spanish (hablamos español)
+- Financing: available with a Social Security number or an ITIN; provable income required; all credit types considered; extended warranties available when financing
+- Warranty: 3-Month / 3,000-Mile Drivetrain Warranty included on every vehicle except vehicles sold as-is
+- Service shop: PA State Inspection and Emissions, tires, brakes, shocks, struts, calipers, oil changes, exhaust. No transmission work.
+- Vehicles in stock: ${live.length}${prices.length ? `, priced from ${money(Math.min(...prices))} to ${money(Math.max(...prices))}` : ""}
+
+## Current inventory
+
+${Object.keys(byBody).sort().map((k) => `### ${k}\n\n` + byBody[k].map((v) =>
+  `- [${[v.year, v.make, v.model, v.trim].filter(Boolean).join(" ")}](${URL_BASE}/inventory/${slugify(v)}.html): ${money(v.price) || "call for price"}${v.mileage ? ", " + miles(v.mileage) + " miles" : ""}${v.drivetrain ? ", " + v.drivetrain : ""}${v.as_is ? ", sold as-is" : ""}`
+).join("\n")).join("\n\n")}
+
+## Common questions
+
+- Can I get financed with an ITIN? Yes. ${S.name} finances with a Social Security number or an ITIN. Provable income is required and all credit types are considered.
+- How long does approval take? The application takes about 2 minutes and costs nothing. Approval usually comes back in 10 to 15 minutes and is good for 30 days on any vehicle on the lot.
+- Do the cars come with a warranty? Yes, a 3-Month / 3,000-Mile Drivetrain Warranty at no extra cost, except vehicles sold as-is. Extended warranties are available when you finance.
+- Do they speak Spanish? Yes, the team speaks English and Spanish.
+- Where are they? ${S.street}, ${S.city}, ${S.state} ${S.zip}, on Route 51.
+
+## Links
+
+- [All inventory](${URL_BASE}/#inventory)
+- [Apply for financing](${S.creditAppUrl})
+- [Service and PA inspection](${URL_BASE}/#service)
+- [Visit and directions](${URL_BASE}/#visit)
+
+Last updated: ${today}
+`;
+await writeFile("llms.txt", llms);
+
+console.log(`Built ${vehicles.length} vehicle pages (${live.length} for sale), sitemap with ${urls.length} URLs, llms.txt`);

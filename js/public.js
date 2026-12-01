@@ -1,0 +1,463 @@
+/* R.A.S. Auto Sales public site: home page and vehicle pages. */
+(function () {
+  const { store, listing: L, ui } = window.RAS;
+  const esc = ui.esc;
+  const page = document.body.dataset.page;
+  const root = document.getElementById("site");
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let S = null;
+
+  const digits = (p) => String(p || "").replace(/[^\d]/g, "");
+  const tel = (p) => "tel:+1" + digits(p).slice(-10);
+  const sms = (p, text) => "sms:+1" + digits(p).slice(-10) + (text ? "?&body=" + encodeURIComponent(text) : "");
+  const mapUrl = () => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent([S.street, S.city, S.state, S.zip].join(", "));
+
+  const I = {
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12Z"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    left: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    right: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+    wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 0-5-5L14 6Z"/><path d="M3 21l6-6"/></svg>',
+    dollar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M17 6.5C17 4.6 14.8 4 12 4S7 5 7 7.5 9.5 10.5 12 11s5 1.4 5 4-2.2 3.5-5 3.5-5-.9-5-3"/></svg>',
+    talk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+  };
+
+  /* ---------------- shared pieces ---------------- */
+  function header() {
+    return (
+      (S.banner ? '<div class="announce">' + esc(S.banner) + "</div>" : "") +
+      '<header class="top"><div class="wrap bar">' +
+      '<nav class="left" aria-label="Main"><a href="index.html#inventory">Inventory</a><a href="index.html#financing">Financing</a><a href="index.html#service">Service</a><a href="index.html#visit">Visit</a></nav>' +
+      '<button class="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">' + I.menu + "</button>" +
+      '<a class="lockup" href="index.html" aria-label="' + esc(S.name) + ' home"><img src="assets/brand/ras-logo-horizontal-on-dark.svg" width="800" height="130" alt="' + esc(S.name) + ': Sales and Service"></a>' +
+      '<div class="right"><a class="tel" href="' + tel(S.phone) + '">' + esc(S.phone) + "</a>" +
+      '<a class="btn btn-gold btn-sm" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply</a></div>' +
+      "</div>" +
+      '<nav class="drawer" id="drawer" aria-label="Mobile"><a href="index.html#inventory">Inventory</a><a href="index.html#financing">Financing</a><a href="index.html#service">Service</a><a href="index.html#visit">Visit</a><a href="' + tel(S.phone) + '">Call ' + esc(S.phone) + "</a></nav>" +
+      "</header>"
+    );
+  }
+
+  function footer() {
+    const addr = S.street + "\n" + S.city + ", " + S.state + " " + S.zip;
+    return (
+      '<footer class="foot"><div class="wrap">' +
+      '<div class="cols">' +
+      "<div><strong>Visit</strong><a href=\"" + mapUrl() + '" target="_blank" rel="noopener">' + esc(addr) + "</a><a href=\"" + tel(S.phone) + '">' + esc(S.phone) + "</a></div>" +
+      '<div><strong>Shop</strong><a href="index.html#inventory">All inventory</a><a href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a><a href="index.html#service">Service and inspection</a><a href="index.html#faq">Questions</a></div>' +
+      '<div><strong>Follow</strong>' + (S.facebook ? '<a href="' + esc(S.facebook) + '" target="_blank" rel="noopener">Facebook</a>' : "") + (S.instagram ? '<a href="' + esc(S.instagram) + '" target="_blank" rel="noopener">Instagram</a>' : "") + (S.textPhone ? '<a href="' + sms(S.textPhone) + '">Text ' + esc(S.textPhone) + "</a>" : "") + "</div>" +
+      "<div><strong>Hours</strong><span>" + esc(S.salesHours ? "Sales\n" + S.salesHours : "Sales: call or text for today's hours") + "</span><span>" + esc(S.serviceHours ? "Service\n" + S.serviceHours : "") + "</span></div>" +
+      "</div>" +
+      '<div class="foot-logo"><img src="assets/brand/ras-logo-stacked-on-dark.svg" width="380" height="236" alt="' + esc(S.name) + '" loading="lazy"><p>Where value meets the road</p></div>' +
+      '<div class="legal"><span>© ' + new Date().getFullYear() + " " + esc(S.name) + ", Inc. All rights reserved. Hablamos español.</span><a href=\"admin.html\">Staff login</a></div>" +
+      "</div></footer>"
+    );
+  }
+
+  function stickers(v, large) {
+    const list = (v.badges || []).filter(Boolean).slice(0, 3);
+    if (v.status === "pending") list.unshift("Sale pending");
+    if (v.as_is) list.push("As-is special");
+    if (!list.length) return "";
+    return '<div class="stickers">' + list.map((b) => '<span class="sticker' + (large ? " lg" : "") + (b === "Sale pending" ? " is-pending" : "") + '">' + esc(b) + "</span>").join("") + "</div>";
+  }
+
+  function photoOf(v) { const p = v.photos && v.photos[0]; return (p && (p.thumb || p.url)) || ui.PLACEHOLDER; }
+  function titleOf(v) { return [v.year, v.make, v.model].filter(Boolean).join(" "); }
+
+  /* A car's page: the pre-rendered URL when the last build made one,
+     otherwise the hash fallback, so a car added since never 404s. */
+  function carUrl(v, absolute) {
+    var rel = (window.RAS_ROUTES || {})[v.id] || ("vehicle.html#v-" + v.id);
+    return absolute ? String(S.siteUrl || "").replace(/\/$/, "") + "/" + rel : rel;
+  }
+
+  function carCard(v) {
+    return (
+      '<a class="car" href="' + esc(carUrl(v)) + '">' +
+      '<div class="ph"><img src="' + esc(photoOf(v)) + '" alt="' + esc(L.name(v, true)) + '" width="960" height="720" loading="lazy">' + stickers(v) + "</div>" +
+      '<div class="body"><h3>' + esc(titleOf(v)) + "</h3>" +
+      '<div class="meta"><span class="price">' + (v.price ? L.money(v.price) : "Call") + "</span></div>" +
+      '<p class="trim">' + esc([v.trim, v.drivetrain && !(v.trim || "").includes(v.drivetrain) ? v.drivetrain : "", v.mileage ? L.miles(v.mileage) + " miles" : ""].filter(Boolean).join(" \u00B7 ")) + "</p></div></a>"
+    );
+  }
+
+  const ev = (n, p) => { try { window.RAS.tracking && window.RAS.tracking.track(n, p); } catch (e) {} };
+
+  function bindHeader() {
+    const top = root.querySelector(".top");
+    const onScroll = () => { if (top) top.classList.toggle("scrolled", window.scrollY > 40); };
+    if (!window.__rasScroll) { window.addEventListener("scroll", () => window.__rasScroll && window.__rasScroll(), { passive: true }); }
+    window.__rasScroll = onScroll; onScroll();
+    const btn = root.querySelector(".menu-btn"), dr = root.querySelector("#drawer");
+    if (btn) btn.addEventListener("click", () => {
+      const open = dr.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    if (dr) dr.addEventListener("click", (e) => { if (e.target.closest("a")) { dr.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); } });
+    root.addEventListener("click", (e) => {
+      const a = e.target.closest("a[href]");
+      if (!a) return;
+      const h = a.getAttribute("href") || "";
+      if (h.startsWith("tel:")) ev("call_click");
+      else if (h.startsWith("sms:")) ev("text_click");
+      else if (S.creditAppUrl && h === S.creditAppUrl) ev("apply_financing");
+    });
+  }
+
+  function setJsonLd(id, obj) {
+    let el = document.getElementById(id);
+    if (!el) { el = document.createElement("script"); el.type = "application/ld+json"; el.id = id; document.head.appendChild(el); }
+    el.textContent = JSON.stringify(obj);
+  }
+  function setMeta(sel, attr, val) {
+    let el = document.head.querySelector(sel);
+    if (!el) {
+      el = document.createElement("meta");
+      const m = sel.match(/\[(name|property)="([^"]+)"\]/);
+      if (m) el.setAttribute(m[1], m[2]);
+      document.head.appendChild(el);
+    }
+    el.setAttribute(attr, val);
+  }
+
+  /* ---------------- motion (GSAP, optional) ---------------- */
+  function motion() {
+    const g = window.gsap;
+    if (!g || reduce) return;
+    if (window.ScrollTrigger) g.registerPlugin(window.ScrollTrigger);
+    const ST = window.ScrollTrigger;
+    const heroImg = root.querySelector(".hero .hero-img img");
+    if (heroImg) {
+      g.fromTo(heroImg, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: "power2.out" });
+      if (ST) g.to(heroImg, { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+    }
+    g.from(".hero .hero-logo", { y: 18, opacity: 0, filter: "blur(10px)", duration: 1.3, ease: "power3.out" });
+    g.from(".hero h1, .hero .finance, .hero .hero-sub, .hero .ctas", { y: 28, opacity: 0, duration: .8, ease: "power3.out", stagger: .09, delay: .25 });
+    if (!ST) return;
+    root.querySelectorAll("[data-reveal]").forEach((sec) => {
+      const parts = sec.querySelectorAll("h2, .lead, .reveal-item");
+      if (!parts.length) return;
+      g.from(parts, { y: 28, opacity: 0, duration: .75, ease: "power3.out", stagger: .08, scrollTrigger: { trigger: sec, start: "top 82%", once: true } });
+    });
+    ST.batch(".grid .car", {
+      start: "top 92%", once: true,
+      onEnter: (els) => {
+        g.from(els, { y: 36, opacity: 0, duration: .6, ease: "power3.out", stagger: .07 });
+        els.forEach((el) => {
+          const st = el.querySelectorAll(".sticker");
+          if (st.length) g.from(st, { scale: 1.25, opacity: 0, rotate: -8, duration: .45, ease: "back.out(1.8)", stagger: .07, delay: .25 });
+        });
+      }
+    });
+    root.querySelectorAll(".stat b").forEach((b) => {
+      const m = b.textContent.match(/^(\$?)(\d+)/);
+      if (!m) return;
+      const end = +m[2], rest = b.textContent.slice(m[0].length), obj = { n: 0 };
+      g.to(obj, { n: end, duration: 1.2, ease: "power2.out", scrollTrigger: { trigger: b, start: "top 88%", once: true },
+        onUpdate: () => { b.textContent = m[1] + Math.round(obj.n) + rest; } });
+    });
+  }
+
+  /* ---------------- home ---------------- */
+  let live = [];
+  const F = { max: null, body: "All", sort: "new" };
+
+  function bodyGroup(v) {
+    const b = (v.body_style || "").toLowerCase();
+    if (b === "suv") return "SUVs";
+    if (b === "truck") return "Trucks";
+    if (b === "van" || b === "minivan") return "Vans";
+    if (b) return "Cars";
+    return "Other";
+  }
+
+  function drawGrid() {
+    let list = live.filter((v) => (!F.max || !v.price || Number(v.price) <= F.max) && (F.body === "All" || bodyGroup(v) === F.body));
+    const by = {
+      new: (a, b) => (b.created_at || "").localeCompare(a.created_at || ""),
+      low: (a, b) => (a.price || 1e9) - (b.price || 1e9),
+      high: (a, b) => (b.price || 0) - (a.price || 0),
+      miles: (a, b) => (a.mileage || 1e9) - (b.mileage || 1e9),
+      year: (a, b) => (b.year || 0) - (a.year || 0)
+    };
+    list.sort(by[F.sort]);
+    const grid = root.querySelector("#grid");
+    grid.innerHTML = list.length ? list.map(carCard).join("") :
+      '<div class="empty"><h3>Nothing on the lot in that range right now.</h3><p class="muted">New cars come in every week. Call or text <a class="link" href="' + tel(S.phone) + '">' + esc(S.phone) + "</a> and tell us what you need.</p></div>";
+    const c = root.querySelector("#count");
+    c.textContent = list.length + (list.length === 1 ? " car" : " cars") + (F.max && F.max < sliderMax ? " up to " + L.money(F.max) : " on the lot");
+  }
+
+  let sliderMax = 0;
+  async function renderHome() {
+    const cover = "assets/brand/storefront.jpg?v=7";
+    root.innerHTML = header() +
+      '<main>' +
+      '<section class="hero" aria-labelledby="hero-title">' +
+      '<div class="hero-img"><img src="' + cover + '" alt="The R.A.S. Auto Sales showroom at 2225 Saw Mill Run Blvd with cars out front" width="1920" height="1036" fetchpriority="high"></div>' +
+      '<div class="wrap copy">' +
+      '<img class="hero-logo" src="assets/brand/ras-logo-stacked-on-dark.svg" width="380" height="236" alt="' + esc(S.name) + ': Sales and Service">' +
+      '<h1 id="hero-title"><span>Quality used cars</span> <span>for less</span></h1>' +
+      '<p class="finance">We finance!</p>' +
+      "<p class=\"hero-sub\">Family-owned on Saw Mill Run Blvd. Every car is inspected and serviced in our own shop before it goes on the lot.</p>" +
+      '<div class="ctas"><a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a><a class="btn" href="#inventory">Browse the lot ' + I.arrow + "</a></div>" +
+      "</div></section>" +
+
+      '<section class="strip" aria-label="Why R.A.S."><ul>' +
+      "<li>" + I.shield + "Family-owned, 20+ years</li>" +
+      "<li>" + I.dollar + "Honest prices, no hidden fees</li>" +
+      "<li>" + I.wrench + "PA inspection station</li>" +
+      "<li>" + I.talk + "Hablamos español</li>" +
+      "</ul></section>" +
+
+      '<section class="wrap inv" id="inventory" aria-labelledby="inv-title" data-reveal>' +
+      '<div class="inv-head"><div><h2 id="inv-title">On the lot</h2><p class="lead muted" style="margin-top:18px">Real cars, real prices. Set your budget and see what fits.</p></div>' +
+      '<div class="budget reveal-item"><label for="budget" class="row"><span>Show cars up to</span><output id="budget-out" for="budget">$-</output></label>' +
+      '<input id="budget" type="range" min="0" max="0" step="500" aria-describedby="count">' +
+      '<div class="ends"><span id="b-min"></span><span id="count" aria-live="polite"></span><span id="b-max"></span></div></div></div>' +
+      '<div class="filters" role="group" aria-label="Body style" id="chips"></div>' +
+      '<div class="grid" id="grid"><div class="empty">Loading the lot...</div></div>' +
+      "</section>" +
+
+      '<section class="finance-sec" id="financing" aria-labelledby="fin-title" data-reveal><div class="wrap inner">' +
+      '<div><h2 id="fin-title">We finance</h2>' +
+      '<p class="lead">Apply once, then pick any car on our lot. We finance with a Social Security number or an ITIN, and all you need is provable income. We work with all types of credit.</p>' +
+      "</div>" +
+      '<div class="stats">' +
+      '<div class="stat reveal-item"><b>10-15 min</b><span>Average approval time</span></div>' +
+      '<div class="stat reveal-item"><b>96%</b><span>Of applicants approved</span></div>' +
+      '<div class="stat reveal-item"><b>2 min</b><span>To apply for a vehicle</span></div>' +
+      '<div class="stat reveal-item"><b>$0</b><span>Cost to apply</span></div>' +
+      "</div>" +
+      '<div class="fine reveal-item"><p>Your application is good for 30 days and for any vehicle on our lot. Extended warranties are available when you finance.</p><a class="btn" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Start my application ' + I.arrow + "</a></div>" +
+      "</div></section>" +
+
+      '<section class="wrap shop" id="service" aria-labelledby="shop-title" data-reveal>' +
+      '<div class="photo reveal-item"><img src="assets/inventory/car13.jpg" alt="A black Ford Expedition on the R.A.S. lot in front of the service bays" width="960" height="720" loading="lazy"></div>' +
+      '<div><h2 id="shop-title">Our own shop</h2>' +
+      '<p class="lead">We sell quality used cars for less, and every one of them goes through our service bays before it goes on sale. Our shop is a licensed PA State Inspection and Emissions station.</p>' +
+      '<div class="warranty reveal-item"><b>3 months<br>3,000 miles</b><p>Drivetrain warranty included at no extra cost on every car we sell, except as-is specials. Extended warranties are available when you finance.</p></div>' +
+      '<ul class="services reveal-item">' +
+      "<li><strong>PA State Inspection and Emissions</strong><span>Licensed safety inspections and emissions testing</span></li>" +
+      "<li><strong>Tires and brakes</strong><span>Tire sales, mounting, rotation and full brake service</span></li>" +
+      "<li><strong>Shocks, struts and calipers</strong><span>Suspension and brake component repairs</span></li>" +
+      "<li><strong>Oil changes and exhaust</strong><span>Routine maintenance. We don't do transmission work.</span></li>" +
+      "</ul>" +
+      '<div class="hours reveal-item"><span class="muted">Service: Mon to Fri, 9 AM to 5 PM</span><a class="link" href="' + sms(S.textPhone || S.phone, "Hi, I'd like to schedule a service appointment.") + '">Text us to book service ' + I.arrow + "</a></div>" +
+      "</div></section>" +
+
+      '<section class="wrap about" aria-labelledby="about-title" data-reveal><div class="grid2">' +
+      '<div class="reveal-item"><p class="years" aria-hidden="true">20+<small>Years in the car business</small></p></div>' +
+      '<div class="letter"><h2 id="about-title">A family business</h2>' +
+      '<p class="reveal-item">At R.A.S. Auto Sales, our goal is simple: give you a high-quality, reliable used car at a fair price, and make buying it honest and easy. We price our cars below the competition without cutting corners on quality.</p>' +
+      '<p class="reveal-item">We have spent more than 20 years in this business, selling cars and fixing them. That is why every vehicle is thoroughly inspected in our shop, and why our team can handle a wide range of repair and maintenance work after you drive away.</p>' +
+      '<p class="reveal-item">We are a family business, and we treat you like one of ours. Come by, ask anything, in English or in Spanish. We want you to drive off confident.</p>' +
+      '<p class="sign reveal-item">The R.A.S. family</p></div>' +
+      "</div></section>" +
+
+      '<section class="wrap faq" id="faq" aria-labelledby="faq-title" data-reveal>' +
+      '<div><h2 id="faq-title">Good questions</h2><p class="lead muted" style="margin-top:18px">Still wondering? Call <a class="link" href="' + tel(S.phone) + '">' + esc(S.phone) + "</a> or text " + esc(S.textPhone || S.phone) + ".</p></div>" +
+      '<div class="reveal-item">' +
+      faq("Can I get financed with an ITIN?", "¿Financian con ITIN?", "Yes. We finance with a Social Security number or an ITIN. All you need is provable income, and we work with all types of credit.", true) +
+      faq("How long does approval take?", "¿Cuánto tarda la aprobación?", "The application takes about 2 minutes and costs nothing. Average approval time is 10 to 15 minutes, and your approval is good for 30 days on any vehicle on our lot.") +
+      faq("Do your cars come with a warranty?", "¿Los carros tienen garantía?", "Yes. Every car comes with a 3-Month / 3,000-Mile Drivetrain Warranty at no extra cost, except vehicles sold as-is. Each one is inspected and serviced in our shop first. Extended warranties are available when you finance.") +
+      faq("What does your service shop do?", "¿Qué servicios ofrecen?", "PA State Inspection and Emissions, tires and brakes, shocks, struts and calipers, oil changes and exhaust work. We don't do transmission work. Service hours are Monday to Friday, 9 AM to 5 PM.") +
+      faq("Do you speak Spanish?", "¿Hablan español?", "Sí. Our team speaks English and Spanish. Call or text us in whichever you prefer.") +
+      faq("Is the car I saw still available?", "¿Todavía está disponible?", "Our lot changes every week. Sold cars come off this site right away, but the fastest way to be sure is to call or text us before you drive over.") +
+      "</div></section>" +
+
+      '<section class="wrap visit" id="visit" aria-labelledby="visit-title" data-reveal>' +
+      '<h2 id="visit-title">Come see us on Saw Mill Run</h2>' +
+      '<div class="cards">' +
+      '<div class="where reveal-item"><div class="photo"><img src="assets/brand/storefront-visit.jpg?v=7" alt="R.A.S. Auto Sales sign and showroom entrance at 2225 Saw Mill Run Blvd" width="1600" height="1200" loading="lazy"></div>' +
+      '<div class="info"><div><h3>Address</h3><p>' + esc(S.street + "\n" + S.city + ", " + S.state + " " + S.zip) + "</p></div>" +
+      "<div><h3>Call or text</h3><p>" + esc(S.phone) + (S.textPhone ? "\nText " + esc(S.textPhone) : "") + "</p></div>" +
+      "<div><h3>Sales hours</h3><p>" + esc(S.salesHours || "Call or text for today's hours") + "</p></div>" +
+      "<div><h3>Service hours</h3><p>" + esc(S.serviceHours) + "</p></div>" +
+      '<div class="acts"><a class="btn btn-sm" href="' + mapUrl() + '" target="_blank" rel="noopener">Get directions</a><a class="btn btn-sm" href="' + tel(S.phone) + '">' + I.phone + "Call</a>" +
+      (S.textPhone ? '<a class="btn btn-sm" href="' + sms(S.textPhone) + '">' + I.sms + "Text us</a>" : "") + "</div></div></div>" +
+      '<div class="coupon reveal-item"><h3>Book a test drive</h3><p>Agenda tu prueba de manejo. Pick a car and a day, and we will have it ready.</p>' +
+      '<form id="td-form" novalidate>' +
+      '<div class="two"><div><label for="td-name">Your name</label><input id="td-name" autocomplete="name" required></div>' +
+      '<div><label for="td-phone">Phone</label><input id="td-phone" type="tel" autocomplete="tel" inputmode="tel" required></div></div>' +
+      '<div><label for="td-car">Car</label><select id="td-car"><option value="">Not sure yet, help me choose</option></select></div>' +
+      '<div><label for="td-day">When</label><select id="td-day"><option>Today</option><option>Tomorrow</option><option>This weekend</option><option>Next week</option></select></div>' +
+      '<div class="perf" aria-hidden="true"></div>' +
+      '<button type="submit">Send as a text</button><p class="hint" id="td-hint">Opens your messaging app with the text ready to send.</p>' +
+      "</form></div>" +
+      "</div></section>" +
+      "</main>" + footer();
+
+    bindHeader();
+    try { live = (await store.listVehicles(false)).filter((v) => v.status !== "sold"); }
+    catch (e) { root.querySelector("#grid").innerHTML = '<div class="empty">Inventory is not available right now. Call ' + esc(S.phone) + ".</div>"; live = []; }
+
+    /* budget slider */
+    const prices = live.map((v) => Number(v.price) || 0).filter(Boolean);
+    const lo = prices.length ? Math.floor(Math.min(...prices) / 1000) * 1000 : 0;
+    sliderMax = prices.length ? Math.ceil(Math.max(...prices) / 1000) * 1000 : 30000;
+    const r = root.querySelector("#budget");
+    r.min = Math.max(lo, 3000); r.max = sliderMax; r.value = sliderMax; F.max = sliderMax;
+    root.querySelector("#b-min").textContent = L.money(r.min);
+    root.querySelector("#b-max").textContent = L.money(sliderMax);
+    const out = root.querySelector("#budget-out");
+    const onBudget = () => { F.max = +r.value; out.textContent = L.money(F.max); drawGrid(); };
+    r.addEventListener("input", onBudget);
+    out.textContent = L.money(F.max);
+
+    /* chips */
+    const groups = ["All", "SUVs", "Trucks", "Cars", "Vans"].filter((gname) => gname === "All" || live.some((v) => bodyGroup(v) === gname));
+    const chipBox = root.querySelector("#chips");
+    chipBox.innerHTML = groups.map((gname) => '<button class="chip" type="button" aria-pressed="' + (gname === F.body) + '" data-g="' + gname + '">' + gname +
+      '<span class="n">' + (gname === "All" ? live.length : live.filter((v) => bodyGroup(v) === gname).length) + "</span></button>").join("") +
+      '<label class="sr-only" for="sort">Sort by</label><select id="sort"><option value="new">Newest arrivals</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="miles">Lowest miles</option><option value="year">Newest year</option></select>';
+    chipBox.addEventListener("click", (e) => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      F.body = b.dataset.g;
+      chipBox.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b ? "true" : "false"));
+      drawGrid();
+    });
+    chipBox.querySelector("#sort").addEventListener("change", (e) => { F.sort = e.target.value; drawGrid(); });
+    drawGrid();
+
+    /* test drive coupon */
+    const sel = root.querySelector("#td-car");
+    sel.insertAdjacentHTML("beforeend", live.slice().sort((a, b) => (b.year || 0) - (a.year || 0)).map((v) => '<option value="' + esc(L.name(v, false) + (v.stock ? " (stock #" + v.stock + ")" : "")) + '">' + esc(L.name(v, false)) + " · " + L.money(v.price) + "</option>").join(""));
+    root.querySelector("#td-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = root.querySelector("#td-name"), ph = root.querySelector("#td-phone"), hint = root.querySelector("#td-hint");
+      if (!name.value.trim() || digits(ph.value).length < 10) {
+        hint.textContent = "Add your name and a 10-digit phone number so we can confirm.";
+        (name.value.trim() ? ph : name).focus(); return;
+      }
+      const msg = "Hi R.A.S.! I'm " + name.value.trim() + " (" + ph.value.trim() + "). I'd like to test drive " + (sel.value || "a car, can you help me choose") + ", " + root.querySelector("#td-day").value.toLowerCase() + ".";
+      const num = S.textPhone || S.phone;
+      ev("test_drive", { car: sel.value || "undecided" });
+      const url = sms(num, msg);
+      hint.innerHTML = 'Opening your messages app. If nothing opens, text ' + esc(num) + ' or call ' + esc(S.phone) + ".";
+      window.location.href = url;
+    });
+
+    setJsonLd("ld-list", {
+      "@context": "https://schema.org", "@type": "ItemList", name: "Used cars for sale at " + S.name,
+      itemListElement: live.slice(0, 60).map((v, i) => ({ "@type": "ListItem", position: i + 1, url: carUrl(v, true), name: L.name(v, true) }))
+    });
+    motion();
+  }
+
+  function faq(q, es, a, open) {
+    return '<details' + (open ? " open" : "") + "><summary>" + esc(q) + "<small>" + esc(es) + '</small></summary><div class="ans"><p>' + esc(a) + "</p></div></details>";
+  }
+
+  /* ---------------- vehicle page ---------------- */
+  async function renderVehicle() {
+    /* A pre-rendered page names its car; the hash page reads it from the URL. */
+    const id = window.RAS_VEHICLE_ID || (location.hash.match(/^#v-(.+)$/) || [])[1];
+    /* On a pre-rendered page the car is already on screen: leave it there while
+       we fetch, so a slow or sleeping database never blanks out a real listing. */
+    const prerendered = !!window.RAS_VEHICLE_ID && !!document.querySelector(".vd .vd-info");
+    if (!prerendered) {
+      root.innerHTML = header() + '<main class="wrap vd"><div class="empty">Loading...</div></main>' + footer();
+      bindHeader();
+    }
+    const v = id ? await store.getVehicle(decodeURIComponent(id)).catch(() => null) : null;
+    if (prerendered && !v) return;        // keep what the build published
+    if (!v || v.status === "draft") {
+      root.innerHTML = header() + '<main class="wrap vd"><nav class="crumbs"><a href="index.html#inventory">Inventory</a></nav><div class="empty"><h1 style="font-size:40px">This car is no longer on the lot</h1><p class="muted">It may have just sold. <a class="link" href="index.html#inventory">See what we have now</a></p></div></main>' + footer();
+      bindHeader(); return;
+    }
+    const name = L.name(v, true), short = titleOf(v);
+    const sold = v.status === "sold";
+    const photos = (v.photos || []).filter((p) => p.url);
+    const imgs = photos.length ? photos.map((p) => p.url) : [ui.PLACEHOLDER];
+    const feats = L.lines(v.features);
+    const specs = [["Mileage", v.mileage ? L.miles(v.mileage) + " miles" : ""], ["Trim", v.trim], ["Drivetrain", v.drivetrain], ["Engine", v.engine],
+      ["Transmission", v.transmission], ["Body style", v.body_style], ["Fuel", v.fuel], ["Exterior", v.ext_color], ["Interior", v.int_color],
+      ["Title", v.title_status], ["Stock #", v.stock], ["VIN", v.vin]].filter(([, x]) => x);
+    const msg = "Hi, I'm interested in the " + name + (v.stock ? " (stock #" + v.stock + ")" : "") + " listed at " + L.money(v.price) + ". Is it still available?";
+    const all = await store.listVehicles(false).catch(() => []);
+    const similar = all.filter((x) => x.id !== v.id && x.status !== "sold" && x.body_style === v.body_style).slice(0, 4);
+
+    root.innerHTML = header() +
+      '<main class="wrap vd">' +
+      '<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html#inventory">Inventory</a><span aria-hidden="true">/</span><span>' + esc(short) + "</span></nav>" +
+      '<div class="top2"><div class="gallery"><div class="main"><img id="gmain" src="' + esc(imgs[0]) + '" alt="' + esc(name) + '" width="960" height="720">' + stickers(v, true) +
+      (imgs.length > 1 ? '<button class="nav prev" data-step="-1" aria-label="Previous photo">' + I.left + '</button><button class="nav next" data-step="1" aria-label="Next photo">' + I.right + '</button><span class="count" id="gcount">1 / ' + imgs.length + "</span>" : "") +
+      "</div>" + (imgs.length > 1 ? '<div class="thumbs">' + imgs.map((u, i) => '<button data-i="' + i + '" aria-current="' + (i === 0) + '" aria-label="Photo ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy"></button>').join("") + "</div>" : "") + "</div>" +
+      '<aside class="vd-info">' +
+      "<h1>" + esc(short) + "</h1>" +
+      '<p class="sub">' + esc([v.trim, v.drivetrain, v.mileage ? L.miles(v.mileage) + " miles" : ""].filter(Boolean).join(" · ")) + "</p>" +
+      '<p class="price" style="margin:0">' + (sold ? "Sold" : v.price ? L.money(v.price) + "<small>plus tax and fees</small>" : "Call for price") + "</p>" +
+      (sold ? '<p>This one found a new home. <a class="link" href="index.html#inventory">See what is on the lot now</a></p>' :
+      '<div class="acts">' +
+      (v.as_is ? "" : '<a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a>') +
+      '<div class="two"><a class="btn btn-sm" href="' + tel(S.phone) + '">' + I.phone + "Call</a>" +
+      '<a class="btn btn-sm" href="' + sms(S.textPhone || S.phone, msg) + '">Text</a>' +
+      "" +
+      '</div><p class="note">Call or text us at ' + esc(S.textPhone || S.phone) + '. Hablamos espa\u00f1ol.</p></div>') +
+      (v.as_is ? '<div class="warranty" style="margin:0"><b>As-is</b><p>Sold as-is, cash only, no warranty. Come see it and hear it run.</p></div>'
+        : '<div class="warranty" style="margin:0"><b>3 mo<br>3,000 mi</b><p>Drivetrain warranty included, and extended warranties are available when you finance.</p></div>') +
+      "</aside></div>" +
+      '<section class="sec" data-reveal aria-labelledby="specs-title"><h2 id="specs-title">The details</h2><dl class="specs">' + specs.map(([k, x]) => "<div><dt>" + esc(k) + "</dt><dd>" + esc(x) + "</dd></div>").join("") + "</dl></section>" +
+      (feats.length ? '<section class="sec" data-reveal aria-labelledby="feat-title"><h2 id="feat-title">What it has</h2><ul class="feat">' + feats.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul></section>" : "") +
+      (v.description ? '<section class="sec" data-reveal><h2>About this car</h2><p class="lead">' + esc(v.description) + "</p></section>" : "") +
+      (!v.as_is ? '<section class="sec" data-reveal aria-labelledby="why-title"><h2 id="why-title">Why buy from us</h2><p class="lead">' + esc(S.whyBuy) + "</p></section>" : "") +
+      (similar.length ? '<section class="sec" data-reveal aria-labelledby="sim-title"><h2 id="sim-title">More ' + esc((v.body_style || "cars").toLowerCase() + (/s$/.test(v.body_style || "") ? "" : "s")) + ' on the lot</h2><div class="grid">' + similar.map(carCard).join("") + "</div></section>" : "") +
+      "</main>" + footer();
+    bindHeader();
+
+    let cur = 0;
+    const show = (i) => {
+      cur = (i + imgs.length) % imgs.length;
+      root.querySelector("#gmain").src = imgs[cur];
+      const c = root.querySelector("#gcount"); if (c) c.textContent = cur + 1 + " / " + imgs.length;
+      root.querySelectorAll(".thumbs button").forEach((b, j) => b.setAttribute("aria-current", j === cur ? "true" : "false"));
+    };
+    root.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => show(cur + +b.dataset.step)));
+    root.querySelectorAll(".thumbs [data-i]").forEach((b) => b.addEventListener("click", () => show(+b.dataset.i)));
+
+    /* SEO */
+    const title = (sold ? "SOLD: " : "Used ") + name + " for Sale in " + S.city + ", " + S.state + " | " + S.name;
+    const desc = name + (v.mileage ? ", " + L.miles(v.mileage) + " miles" : "") + (v.price ? ", " + L.money(v.price) : "") + ". " +
+      (v.as_is ? "Sold as-is." : "Financing with SSN or ITIN. 3-Month / 3,000-Mile Drivetrain Warranty, extended warranties available when you finance.") + " " + S.name + ", " + S.city + ". Hablamos español.";
+    document.title = title;
+    setMeta('meta[name="description"]', "content", desc);
+    setMeta('meta[property="og:title"]', "content", title);
+    setMeta('meta[property="og:description"]', "content", desc);
+    const abs = (u) => /^https?:/.test(u) ? u : S.siteUrl.replace(/\/$/, "") + "/" + u.replace(/^\//, "");
+    if (photos[0] && !/^data:/.test(photos[0].url)) setMeta('meta[property="og:image"]', "content", abs(photos[0].url));
+    setJsonLd("ld-car", {
+      "@context": "https://schema.org", "@type": "Car", name,
+      vehicleIdentificationNumber: v.vin || undefined,
+      brand: { "@type": "Brand", name: v.make }, model: v.model, vehicleModelDate: String(v.year || ""),
+      vehicleConfiguration: v.trim || undefined, bodyType: v.body_style || undefined, color: v.ext_color || undefined,
+      driveWheelConfiguration: v.drivetrain || undefined, vehicleTransmission: v.transmission || undefined,
+      vehicleEngine: v.engine ? { "@type": "EngineSpecification", name: v.engine } : undefined, fuelType: v.fuel || undefined,
+      itemCondition: "https://schema.org/UsedCondition",
+      mileageFromOdometer: v.mileage ? { "@type": "QuantitativeValue", value: Number(v.mileage), unitCode: "SMI" } : undefined,
+      image: photos.filter((p) => !/^data:/.test(p.url)).map((p) => abs(p.url)), description: desc,
+      offers: { "@type": "Offer", price: v.price ? Number(v.price) : undefined, priceCurrency: "USD",
+        availability: sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+        seller: { "@type": "AutoDealer", name: S.name, telephone: S.phone } }
+    });
+    ev("view_vehicle", { item_name: name, value: v.price ? Number(v.price) : undefined, currency: "USD" });
+    if (window.gsap && !reduce) {
+      window.gsap.from(".vd-info > *", { y: 20, opacity: 0, duration: .6, stagger: .06, ease: "power3.out" });
+      window.gsap.from(".gallery .sticker", { scale: 1.25, opacity: 0, rotate: -8, duration: .45, ease: "back.out(1.8)", stagger: .08, delay: .2 });
+    }
+    motion();   /* section reveals and the similar-cars grid */
+  }
+
+  (async function init() {
+    try { S = await store.getSettings(); } catch (e) { S = { ...window.SITE_CONFIG.dealer }; }
+    if (window.RAS.tracking) window.RAS.tracking.start(S);
+    if (page === "vehicle") { await renderVehicle(); window.addEventListener("hashchange", () => { renderVehicle(); window.scrollTo(0, 0); }); }
+    else await renderHome();
+    if (location.hash && page === "home") { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+  })();
+})();
