@@ -17,6 +17,7 @@
     return {
       id: null, stock: "", vin: "", year: "", make: "", model: "", trim: "", body_style: "", engine: "",
       transmission: "", drivetrain: "", fuel: "Gasoline", ext_color: "", int_color: "", mileage: "", price: "",
+      mpg_city: "", mpg_hwy: "", seats: "", cfx_owners: "", cfx_accidents: "", cfx_accident_count: "", cfx_service: "", cfx_use: "",
       title_status: "Clean", as_is: false, descriptors: ["", "", ""], badges: [], features: "", description: "",
       photos: [], status: "available"
     };
@@ -266,6 +267,18 @@
       '<div class="grid-3">' + fld("trim", "Trim", { ph: "LT, XLE, Sport..." }) + fld("body_style", "Body style", { options: [""].concat(BODY_STYLES) }) + fld("drivetrain", "Drivetrain", { options: ["", "FWD", "RWD", "AWD", "4WD"] }) + "</div>" +
       '<div class="grid-3">' + fld("engine", "Engine", { ph: "2.0L I4 Turbo" }) + fld("transmission", "Transmission", { ph: "Automatic" }) + fld("fuel", "Fuel", { options: ["Gasoline", "Diesel", "Hybrid", "Plug-In Hybrid", "Electric", "Flex Fuel"] }) + "</div>" +
       '<div class="grid-3">' + fld("ext_color", "Exterior color") + fld("int_color", "Interior color") + fld("stock", "Stock #") + "</div>" +
+      '<div class="grid-3">' + fld("mpg_city", "MPG city", { numeric: true, ph: "25" }) + fld("mpg_hwy", "MPG highway", { numeric: true, ph: "32" }) + fld("seats", "Seats", { numeric: true, ph: "5" }) + "</div>" +
+      "</div></section>" +
+
+      /* Vehicle history, copied off the Carfax report. Blank fields are left
+         off the listing rather than guessed at. */
+      '<section class="panel"><h2><span class="step">\u2605</span>Vehicle history (Carfax)</h2><div class="stack">' +
+      '<p class="hint" style="color:var(--muted);font-size:13px;margin:0">Open the Carfax report for this VIN and copy the numbers across. Anything you leave blank is simply left off the listing.</p>' +
+      '<div class="grid-3">' + fld("cfx_owners", "Owners", { numeric: true, ph: "1" }) +
+        fld("cfx_accidents", "Accidents", { options: ["", "none", "minor", "moderate", "severe"] }) +
+        fld("cfx_accident_count", "How many", { numeric: true, ph: "0" }) + "</div>" +
+      '<div class="grid-3">' + fld("cfx_service", "Service records", { numeric: true, ph: "26" }) +
+        fld("cfx_use", "Use", { options: ["", "Personal Vehicle", "Corporate Vehicle", "Personal Lease", "Personal Lease, Personal", "Rental Vehicle", "Government Vehicle"] }) + "</div>" +
       "</div></section>" +
 
       /* 2. Price */
@@ -276,7 +289,7 @@
 
       /* 3. Photos */
       '<section class="panel"><h2><span class="step">3</span>Photos</h2><div class="stack">' +
-      '<label class="dropzone" id="dropzone" for="photo-input">' + ICON.camera + "<strong>Add photos</strong><span>Tap to take or choose photos, or drag them here. The first photo is the cover.</span></label>" +
+      '<label class="dropzone" id="dropzone" for="photo-input">' + ICON.camera + "<strong>Add photos</strong><span>Tap to take or choose photos, or drag them here. Drag a photo to reorder it. The first one is the cover.</span></label>" +
       '<input type="file" id="photo-input" accept="image/*" multiple hidden>' +
       '<div class="photos" id="photos"></div>' +
       "</div></section>" +
@@ -349,7 +362,8 @@
     box.innerHTML = S.ed.photos.map((p, i) => {
       if (p.uploading) return '<div class="photo uploading">Uploading...</div>';
       return '<div class="photo ' + (i === 0 ? "cover" : "") + '">' +
-        '<img src="' + esc(p.thumb || p.url) + '" alt="Photo ' + (i + 1) + '">' + (i === 0 ? '<span class="tag">Cover</span>' : "") +
+        '<img src="' + esc(p.thumb || p.url) + '" alt="Photo ' + (i + 1) + '" draggable="false">' + (i === 0 ? '<span class="tag">Cover</span>' : "") +
+        '<span class="grip" title="Drag to reorder" aria-hidden="true">\u2059</span>' +
         '<div class="tools">' +
         '<button type="button" title="Move left" data-ph="left" data-i="' + i + '">‹</button>' +
         (i === 0 ? "<span></span>" : '<button type="button" title="Make cover photo" data-ph="cover" data-i="' + i + '">★</button>') +
@@ -365,6 +379,59 @@
       if (act === "del") ph.splice(i, 1);
       S.dirty = true; drawPhotos(); drawPreview();
     }));
+    enableDragSort(box);
+  }
+
+  /* Drag photos into order. Pointer events so it works with a mouse and with a
+     finger; on touch the drag starts from the grip so the page can still scroll. */
+  function enableDragSort(box) {
+    /* drawPhotos() rewrites the tiles on every change but keeps the same
+       container, so bind once or each redraw stacks another set of handlers
+       and they undo each other. */
+    if (box.dataset.dragReady) return;
+    box.dataset.dragReady = "1";
+    let drag = null;
+    const tiles = () => [...box.children];
+
+    box.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("[data-ph]")) return;                 // let the buttons work
+      const el = e.target.closest(".photo");
+      if (!el || el.classList.contains("uploading")) return;
+      if (e.pointerType !== "mouse" && !e.target.closest(".grip")) return;
+      drag = { el, from: tiles().indexOf(el), id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+      el.setPointerCapture(e.pointerId);
+    });
+
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      if (!drag.moved) { drag.moved = true; drag.el.classList.add("dragging"); }
+      e.preventDefault();
+      const over = tiles().find((c) => {
+        if (c === drag.el) return false;
+        const r = c.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      });
+      if (over) {
+        const list = tiles();
+        box.insertBefore(drag.el, list.indexOf(over) > list.indexOf(drag.el) ? over.nextSibling : over);
+      }
+    });
+
+    const finish = (e) => {
+      if (!drag || (e.pointerId != null && e.pointerId !== drag.id)) return;
+      const { el, from, moved } = drag;
+      drag = null;
+      el.classList.remove("dragging");
+      if (!moved) return;
+      const to = tiles().indexOf(el);
+      if (to < 0 || to === from) { drawPhotos(); return; }
+      const ph = S.ed.photos;
+      ph.splice(to, 0, ph.splice(from, 1)[0]);
+      S.dirty = true; drawPhotos(); drawPreview();
+    };
+    box.addEventListener("pointerup", finish);
+    box.addEventListener("pointercancel", finish);
   }
 
   async function addPhotos(files) {

@@ -152,8 +152,11 @@ h3 { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-wei
 .car .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
 .car:hover .ph img { transform: scale(1.04); }
 .car .body { padding: 16px 18px 18px; display: grid; gap: 2px; flex: 1; }
-.car h3 { font-size: 20px; }
-.car .trim { color: var(--ink-muted); font-size: 15px; margin: 6px 0 0; }
+/* Titles and spec lines vary in length, which used to leave the cards at
+   different heights and the grid looking ragged. Both are pinned to a fixed
+   number of lines so every card in a row ends level. */
+.car h3 { font-size: 20px; line-height: 1.25; height: 2.5em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-clamp: 2; overflow: hidden; }
+.car .trim { color: var(--ink-muted); font-size: 15px; line-height: 1.4; margin: 6px 0 0; height: 2.8em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-clamp: 2; overflow: hidden; }
 .car .meta { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; padding-top: 14px; }
 .car .price { font-size: 32px; line-height: 1; }
 .car .miles { color: var(--ink-muted); font-size: 15px; }
@@ -264,7 +267,7 @@ h3 { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-wei
 .gallery .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--surface); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
 .gallery .nav:hover { background: var(--gold); color: var(--on-gold); }
 .gallery .prev { left: 14px; } .gallery .next { right: 14px; }
-.gallery .count { position: absolute; right: 14px; bottom: 14px; background: var(--surface); padding: 4px 12px; border-radius: var(--radius-pill); font-size: 14px; }
+.gallery .count { position: absolute; left: 14px; top: 14px; background: var(--surface); padding: 4px 12px; border-radius: var(--radius-pill); font-size: 14px; }
 .thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; }
 .thumbs button { flex: 0 0 104px; aspect-ratio: 4 / 3; border-radius: var(--radius-sm); overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; background: var(--surface-sunk); }
 .thumbs button[aria-current=true] { border-color: var(--gold); }
@@ -287,8 +290,8 @@ h3 { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-wei
 .vd .sec { margin-top: 72px; }
 .vd .sec h2 { font-size: clamp(32px, 3.4vw, 52px); margin-bottom: 22px; }
 .feat { list-style: none; margin: 0; padding: 0; columns: 3; column-gap: 32px; }
-.feat li { padding: 8px 0 8px 28px; position: relative; break-inside: avoid; }
-.feat li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 12px; height: 7px; border-left: 2px solid var(--gold-text); border-bottom: 2px solid var(--gold-text); transform: rotate(-45deg); }
+.feat li { break-inside: avoid; }
+/* the tick is an inline SVG in the markup now, see .feat svg below */
 @media (max-width: 900px) { .vd .top2 { grid-template-columns: 1fr; } .vd-info { position: static; } .specs { grid-template-columns: 1fr 1fr; } .feat { columns: 1; } }
 
 /* ---------- motion helpers ---------- */
@@ -410,3 +413,98 @@ body[data-page=home] .top:not(.scrolled) .lockup { opacity: 0; transform: transl
 .vd .top2 > * { min-width: 0; }
 .gallery, .thumbs { min-width: 0; max-width: 100%; }
 @media (max-width: 900px) { .vd .top2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== v7: vehicle page =====
+   Buyers land here from Google, so the page carries the whole decision:
+   photos big, one obvious action, the facts plainly laid out. */
+
+/* Action stack. One gold button leads; the rest are quiet. */
+.vd-info .acts .btn-wide { width: 100%; }
+.vd-info .acts .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.vd-info .acts .btn-sm svg { width: 17px; height: 17px; flex: none; }
+
+/* Why buy here, in four lines you can scan. */
+.vd-info .trust { list-style: none; margin: 26px 0 0; padding: 18px 20px; background: var(--surface-raised); border-radius: var(--radius-md); display: grid; gap: 11px; }
+.vd-info .trust li { display: grid; grid-template-columns: 20px 1fr; gap: 11px; align-items: start; font-size: 15px; color: #d6d6d6; line-height: 1.4; }
+.vd-info .trust svg { width: 19px; height: 19px; color: var(--gold); margin-top: 1px; }
+.vd-info .ids { margin: 14px 0 0; font-size: 13px; color: var(--ink-muted); letter-spacing: .02em; }
+
+/* Specs as value-over-label tiles: the number reads first, the label explains. */
+.specgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.specgrid > div { background: var(--surface-raised); border-radius: var(--radius-sm); padding: 16px 18px; display: grid; gap: 2px; align-content: start; }
+.specgrid b { font-size: 18px; font-weight: 600; color: var(--ink); line-height: 1.3; overflow-wrap: anywhere; }
+.specgrid span { font-size: 15px; color: var(--ink-muted); }
+
+/* Equipment as a checked list across columns. */
+.feat { list-style: none; padding: 0; margin: 0; columns: 3; column-gap: 32px; }
+.feat li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; break-inside: avoid; margin: 0 0 11px; font-size: 16px; color: #d6d6d6; }
+.feat svg { color: var(--gold); margin-top: 3px; }
+@media (max-width: 900px) { .feat { columns: 2; } }
+@media (max-width: 560px) { .feat { columns: 1; } }
+
+/* Full-screen photos. */
+.gallery .main .expand { position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; cursor: pointer; opacity: 0; transition: opacity .2s, background .2s; }
+.gallery .main:hover .expand, .gallery .main .expand:focus-visible { opacity: 1; }
+.gallery .main .expand:hover { background: rgba(0,0,0,.8); }
+@media (hover: none) { .gallery .main .expand { opacity: 1; } }
+
+.lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(8,8,8,.96); display: grid; place-items: center; padding: 56px 72px; }
+.lightbox[hidden] { display: none; }
+.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+.lb-close { position: absolute; top: 18px; right: 20px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.lb-close:hover { background: rgba(255,255,255,.2); }
+.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.lb-nav:hover { background: rgba(255,255,255,.2); }
+.lb-nav.prev { left: 16px; } .lb-nav.next { right: 16px; }
+.lb-count { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.7); font-size: 14px; letter-spacing: .04em; }
+@media (max-width: 700px) { .lightbox { padding: 56px 12px; } .lb-nav { width: 44px; height: 44px; } .lb-nav.prev { left: 6px; } .lb-nav.next { right: 6px; } }
+
+/* Phone buyers get call, text and apply pinned to the bottom. */
+.mobar { display: none; }
+@media (max-width: 760px) {
+  .mobar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(18,18,18,.94); backdrop-filter: blur(10px); box-shadow: 0 -14px 28px rgba(0,0,0,.45); }
+  .mobar a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 13px 10px; border-radius: var(--radius-sm);
+    background: var(--surface-raised); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+  .mobar a svg { width: 17px; height: 17px; }
+  .mobar a.go { background: var(--gold); color: #141414; }
+  body { padding-bottom: 74px; }
+}
+
+
+/* ---------- v9: build-sheet layout (direction A) ---------- */
+/* Specs as icon + label + value. No tiles: at twelve rows the boxes were
+   doing more work than the data, which is what made the page read as padded. */
+.specrows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px 36px; }
+.specrow { display: grid; grid-template-columns: 26px 1fr; gap: 15px; align-items: start; }
+.specrow > svg { width: 26px; height: 26px; color: var(--gold); margin-top: 1px; }
+.specrow span { display: block; font-size: 13px; letter-spacing: .04em; color: var(--gold-text); }
+.specrow b { display: block; font-size: 17px; font-weight: 700; color: var(--ink); margin-top: 3px; line-height: 1.3; text-transform: uppercase; overflow-wrap: anywhere; }
+.specrow b.nocaps { text-transform: none; letter-spacing: .01em; }
+
+/* History as chips, so the good news reads in one glance above the fold. */
+.vd-info .cfxchips { margin: 26px 0 0; }
+.vd-info .cfxchips h2 { font-family: var(--font-sans); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 12px; }
+.vd-info .cfxchips ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 9px; align-items: flex-start; align-content: flex-start; }
+.vd-info .cfxchips li { flex: 0 0 auto; white-space: nowrap; background: var(--surface-raised); border-radius: var(--radius-pill); padding: 8px 15px; font-size: 14px; font-weight: 600; color: #d6d6d6; }
+.vd-info .cfxchips li.good { background: var(--gold-soft); color: var(--ink); }
+.vd-info .cfxchips li.warn { background: var(--surface-raised); color: #e8b571; }
+.vd-info .cfxchips li.more { background: none; padding: 0; }
+.vd-info .cfxchips li.more a { display: inline-block; border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 8px 15px; color: var(--gold-text); text-decoration: none; }
+.vd-info .cfxchips li.more a:hover { border-color: var(--gold); }
+
+/* Equipment as a dense build-sheet column set: no ticks, no boxes, no headers. */
+.eqlist { list-style: none; margin: 0; padding: 0; columns: 4; column-gap: 40px; }
+@media (max-width: 1100px) { .eqlist { columns: 3; } }
+.eqlist li { break-inside: avoid; font-size: 14.5px; letter-spacing: .02em; color: #d6d6d6; margin: 0 0 9px; text-transform: uppercase; }
+@media (max-width: 900px) { .eqlist { columns: 2; } }
+@media (max-width: 560px) { .eqlist { columns: 1; } .specrows { gap: 22px; } }
+
+/* ---------- v10: full-width sections (direction A) ---------- */
+/* The two-column section layout spent 316px of a 1198px page on an empty
+   heading gutter, which squeezed the equipment columns. Fellini runs the
+   heading above the content and gives the data the whole width. */
+.vd .sec { display: block; }
+.vd .sec h2 { font-size: clamp(26px, 2.4vw, 36px); margin: 0 0 24px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.vd .sec .lead { max-width: 74ch; }
+@media (min-width: 901px) { .vd .sec { margin-top: 56px; } }

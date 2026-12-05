@@ -92,18 +92,77 @@ function page(v) {
 
   /* Pre-rendered body: what a crawler reads before any script runs.
      public.js replaces it with the live version for people. */
+  /* The pre-rendered body is what a crawler reads before any script runs, so it
+     mirrors the live page: same facts, same links, same order. */
+  const cfxCode = (S.carfaxPartner || "").trim();
+  const cfx = v.vin && cfxCode
+    ? "https://www.carfax.com/VehicleHistory/p/Report.cfx?partner=" + encodeURIComponent(cfxCode) + "&vin=" + encodeURIComponent(v.vin)
+    : "";
+  const mpg = v.mpg_city && v.mpg_hwy ? v.mpg_city + " CITY / " + v.mpg_hwy + " HWY" : "";
+  const bodyLine = [v.body_style, v.seats ? v.seats + " SEATS" : ""].filter(Boolean).join(", ");
+  const specCards = [
+    ["Mileage", v.mileage ? miles(v.mileage) + " mi" : ""], ["VIN", v.vin, true], ["Trim", v.trim],
+    ["Engine", v.engine], ["Transmission", v.transmission], ["Drivetrain", v.drivetrain],
+    ["EPA economy", mpg], ["Fuel type", v.fuel], ["Exterior color", v.ext_color],
+    ["Interior color", v.int_color], ["Body", bodyLine], ["Title", v.title_status]
+  ].filter((r) => r[1]);
+
+  /* Same history facts the live page shows, so a crawler sees them too. */
+  const cfxFacts = [];
+  const owners = Number(v.cfx_owners) || 0;
+  if (owners === 1) cfxFacts.push(["CARFAX 1-Owner vehicle", "good"]);
+  else if (owners > 1) cfxFacts.push([owners + " previous owners", ""]);
+  const acc = String(v.cfx_accidents || "").trim().toLowerCase();
+  const accN = Number(v.cfx_accident_count) || 0;
+  if (acc === "none") cfxFacts.push(["No accidents reported", "good"]);
+  else if (acc) {
+    const word = acc === "minor" ? "minor damage" : acc + " damage";
+    cfxFacts.push([accN > 1 ? accN + " " + word + " reports" : "1 " + word + " report", "warn"]);
+  }
+  if (Number(v.cfx_service)) cfxFacts.push([Number(v.cfx_service) + " service records", ""]);
+  if (v.cfx_use) cfxFacts.push([String(v.cfx_use), ""]);
+
+  /* A line ending in a colon opens a group; mirrors groupFeatures() in public.js. */
+  const featGroups = [];
+  let curG = null;
+  feats.forEach((raw) => {
+    const t = String(raw).trim();
+    if (!t) return;
+    if (/:$/.test(t)) { curG = { title: t.replace(/:$/, ""), items: [] }; featGroups.push(curG); return; }
+    if (!curG) { curG = { title: "", items: [] }; featGroups.push(curG); }
+    curG.items.push(t);
+  });
+  const groups = featGroups.filter((g) => g.items.length);
+  const featFlat = groups.reduce((all, g) => all.concat(g.items), []);
+  const trustLines = v.as_is
+    ? ["Sold as-is, cash only", "Financing on our other cars, SSN or ITIN", "PA State Inspection station", "Hablamos español"]
+    : ["3-Month / 3,000-Mile Drivetrain Warranty", "Financing with a SSN or an ITIN", "PA State Inspection station", "Hablamos español"];
+  const tel10 = String(S.phone || "").replace(/\D/g, "").slice(-10);
+
   const body =
-    '<main class="wrap vd"><nav class="crumbs"><a href="index.html#inventory">Inventory</a><span>/</span><span>' + esc(short) + "</span></nav>" +
+    '<main class="wrap vd"><nav class="crumbs"><a href="index.html#inventory">Inventory</a><span>/</span>' +
+      (v.make ? "<span>" + esc(v.make) + "</span><span>/</span>" : "") + "<span>" + esc(short) + "</span></nav>" +
     '<div class="top2"><div class="gallery"><div class="main">' +
     (photos[0] ? '<img src="' + esc(photos[0].url) + '" alt="' + esc(name) + '" width="960" height="720">' : "") +
-    "</div></div><aside class=\"vd-info\"><h1>" + esc(short) + "</h1>" +
+    "</div>" +
+    (photos.length > 1 ? '<div class="thumbs">' + photos.slice(0, 12).map((p, i) => '<button aria-label="Photo ' + (i + 1) + '"><img src="' + esc(p.thumb || p.url) + '" alt="" loading="lazy"></button>').join("") + "</div>" : "") +
+    "</div><aside class=\"vd-info\"><h1>" + esc(short) + "</h1>" +
     '<p class="sub">' + esc([v.trim, v.drivetrain, v.mileage ? miles(v.mileage) + " miles" : ""].filter(Boolean).join(" · ")) + "</p>" +
     '<p class="price">' + (sold ? "Sold" : v.price ? money(v.price) : "Call for price") + "</p>" +
-    (sold ? "" : '<div class="acts"><a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a>' +
-      '<a class="btn btn-sm" href="tel:+1' + String(S.phone || "").replace(/\D/g, "").slice(-10) + '">Call ' + esc(S.phone) + "</a></div>") +
+    (sold ? "" : '<div class="acts">' +
+      (v.as_is ? "" : '<a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a>') +
+      '<div class="two"><a class="btn btn-sm" href="tel:+1' + tel10 + '">Call ' + esc(S.phone) + "</a>" +
+      (cfx ? '<a class="btn btn-sm" href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow">View Carfax</a>' : "") + "</div></div>") +
+    (cfxFacts.length ? '<section class="cfxchips"><h2>Vehicle history</h2><ul>' +
+      cfxFacts.map(([t, tone]) => "<li" + (tone ? ' class="' + tone + '"' : "") + "><span>" + esc(t) + "</span></li>").join("") +
+      (cfx ? '<li class="more"><a href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow">View full CARFAX</a></li>' : "") + "</ul></section>" : "") +
+    '<ul class="trust">' + trustLines.map((t) => "<li><span>" + esc(t) + "</span></li>").join("") + "</ul>" +
     "</aside></div>" +
-    '<section class="sec"><h2>The details</h2><dl class="specs">' + specs.map(([k, x]) => "<div><dt>" + esc(k) + "</dt><dd>" + esc(x) + "</dd></div>").join("") + "</dl></section>" +
-    (feats.length ? '<section class="sec"><h2>What it has</h2><ul class="feat">' + feats.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul></section>" : "") +
+    (specCards.length ? '<section class="sec"><h2>The details</h2><div class="specrows">' +
+      specCards.map(([k, x, keepCase]) => '<div class="specrow"><div><span>' + esc(k) + '</span><b' +
+        (keepCase ? ' class="nocaps"' : "") + ">" + esc(x) + "</b></div></div>").join("") + "</div></section>" : "") +
+    (featFlat.length ? '<section class="sec"><h2>Equipment</h2><ul class="eqlist">' +
+      featFlat.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul></section>" : "") +
     (v.description ? '<section class="sec"><h2>About this car</h2><p class="lead">' + esc(v.description) + "</p></section>" : "") +
     (v.as_is ? "" : '<section class="sec"><h2>Why buy from us</h2><p class="lead">' + esc(S.whyBuy) + "</p></section>") +
     "</main>";

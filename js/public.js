@@ -22,8 +22,75 @@
     wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 0-5-5L14 6Z"/><path d="M3 21l6-6"/></svg>',
     dollar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M17 6.5C17 4.6 14.8 4 12 4S7 5 7 7.5 9.5 10.5 12 11s5 1.4 5 4-2.2 3.5-5 3.5-5-.9-5-3"/></svg>',
     talk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/></svg>',
-    menu: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+    menu: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
   };
+
+  /* One icon per spec row. Lighter stroke than the UI icons above: these sit
+     beside small text and a 2px stroke reads as a smudge at this size. */
+  const SPEC = {
+    gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-3M12 5V3"/></svg>',
+    vin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11v2M10 11v2M13 11v2M16 11v2"/></svg>',
+    paint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l2-6h14l2 6M5 15h14v3H5z"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/></svg>',
+    seat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18V9a3 3 0 013-3h1v8H7zM7 18h9"/></svg>',
+    badge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/></svg>',
+    gearbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v6a4 4 0 004 4h0a4 4 0 014 4v0"/><circle cx="8" cy="4" r="1.6"/><circle cx="16" cy="20" r="1.6"/></svg>',
+    engine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M16 12h3v4M7 9V7h5v2"/></svg>',
+    drive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/><path d="M8 7h8M8 17h8M12 7v10"/></svg>',
+    fuel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V8l5-4 5 4v12"/><path d="M9 20v-5h4v5"/></svg>',
+    epa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h18M5 17l2-7h10l2 7"/><path d="M9 10V7h6v3"/></svg>',
+    doors: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10v12H4z"/><path d="M14 10h4l2 3v5h-6"/></svg>',
+    title: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.4-3.1 7.9-8 9-4.9-1.1-8-4.6-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
+  };
+
+  /* Carfax gives each dealer a partner code; the report link is that plus the VIN. */
+  function carfaxUrl(v) {
+    const vin = (v.vin || "").trim();
+    const code = (S.carfaxPartner || "").trim();
+    return vin && code ? "https://www.carfax.com/VehicleHistory/p/Report.cfx?partner=" + encodeURIComponent(code) + "&vin=" + encodeURIComponent(vin) : "";
+  }
+
+  /* The history facts a buyer scans for, straight off the Carfax report.
+     Anything not filled in is simply left out rather than guessed at. */
+  function cfxRows(v) {
+    const rows = [];
+    const owners = Number(v.cfx_owners) || 0;
+    if (owners === 1) rows.push([I.check, "CARFAX 1-Owner vehicle", "good"]);
+    else if (owners > 1) rows.push([I.doc, owners + " previous owners", ""]);
+
+    const acc = (v.cfx_accidents || "").trim().toLowerCase();
+    const n = Number(v.cfx_accident_count) || 0;
+    if (acc === "none") rows.push([I.check, "No accidents reported", "good"]);
+    else if (acc) {
+      const word = acc === "minor" ? "minor damage" : acc + " damage";
+      rows.push([I.doc, (n > 1 ? n + " " + word + " reports" : "1 " + word + " report"), "warn"]);
+    }
+
+    const svc = Number(v.cfx_service) || 0;
+    if (svc) rows.push([I.wrench, svc + " service records", ""]);
+    if (v.cfx_use) rows.push([I.doc, String(v.cfx_use), ""]);
+    return rows;
+  }
+
+  /* Lines ending in a colon start a new group, so one textarea in the admin
+     still drives the whole grouped list. No headers means a single list. */
+  function groupFeatures(lines) {
+    const groups = [];
+    let cur = null;
+    lines.forEach((raw) => {
+      const t = String(raw).trim();
+      if (!t) return;
+      if (/:$/.test(t)) { cur = { title: t.replace(/:$/, ""), items: [] }; groups.push(cur); return; }
+      if (!cur) { cur = { title: "", items: [] }; groups.push(cur); }
+      cur.items.push(t);
+    });
+    return groups.filter((g) => g.items.length);
+  }
 
   /* ---------------- shared pieces ---------------- */
   function header() {
@@ -75,13 +142,25 @@
     return absolute ? String(S.siteUrl || "").replace(/\/$/, "") + "/" + rel : rel;
   }
 
+  /* "RX 350 AWD" plus "All-Wheel Drive (AWD)" reads as a stutter on the card,
+     so drop the drivetrain when the trim already says it. */
+  function driveLabel(v) {
+    const d = (v.drivetrain || "").trim();
+    if (!d) return "";
+    const abbr = (d.match(/\b(AWD|4WD|4X4|FWD|RWD|2WD)\b/i) || [])[1];
+    const trim = (v.trim || "").toUpperCase();
+    if (abbr && trim.includes(abbr.toUpperCase())) return "";
+    if (trim.includes(d.toUpperCase())) return "";
+    return abbr ? abbr.toUpperCase() : d;
+  }
+
   function carCard(v) {
     return (
       '<a class="car" href="' + esc(carUrl(v)) + '">' +
       '<div class="ph"><img src="' + esc(photoOf(v)) + '" alt="' + esc(L.name(v, true)) + '" width="960" height="720" loading="lazy">' + stickers(v) + "</div>" +
       '<div class="body"><h3>' + esc(titleOf(v)) + "</h3>" +
       '<div class="meta"><span class="price">' + (v.price ? L.money(v.price) : "Call") + "</span></div>" +
-      '<p class="trim">' + esc([v.trim, v.drivetrain && !(v.trim || "").includes(v.drivetrain) ? v.drivetrain : "", v.mileage ? L.miles(v.mileage) + " miles" : ""].filter(Boolean).join(" \u00B7 ")) + "</p></div></a>"
+      '<p class="trim">' + esc([v.trim, driveLabel(v), v.mileage ? L.miles(v.mileage) + " miles" : ""].filter(Boolean).join(" \u00B7 ")) + "</p></div></a>"
     );
   }
 
@@ -142,24 +221,41 @@
     root.querySelectorAll("[data-reveal]").forEach((sec) => {
       const parts = sec.querySelectorAll("h2, .lead, .reveal-item");
       if (!parts.length) return;
-      g.from(parts, { y: 28, opacity: 0, duration: .75, ease: "power3.out", stagger: .08, scrollTrigger: { trigger: sec, start: "top 82%", once: true } });
+      g.fromTo(parts, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .75, ease: "power3.out", stagger: .08, clearProps: "transform,opacity", scrollTrigger: { trigger: sec, start: "top 82%", once: true } });
     });
-    ST.batch(".grid .car", {
-      start: "top 92%", once: true,
-      onEnter: (els) => {
-        g.from(els, { y: 36, opacity: 0, duration: .6, ease: "power3.out", stagger: .07 });
-        els.forEach((el) => {
-          const st = el.querySelectorAll(".sticker");
-          if (st.length) g.from(st, { scale: 1.25, opacity: 0, rotate: -8, duration: .45, ease: "back.out(1.8)", stagger: .07, delay: .25 });
-        });
-      }
-    });
+    revealCards();
     root.querySelectorAll(".stat b").forEach((b) => {
       const m = b.textContent.match(/^(\$?)(\d+)/);
       if (!m) return;
       const end = +m[2], rest = b.textContent.slice(m[0].length), obj = { n: 0 };
       g.to(obj, { n: end, duration: 1.2, ease: "power2.out", scrollTrigger: { trigger: b, start: "top 88%", once: true },
         onUpdate: () => { b.textContent = m[1] + Math.round(obj.n) + rest; } });
+    });
+  }
+
+  /* The inventory grid is rebuilt whenever the filter, sort or data changes.
+     A gsap .from() that gets interrupted by that rebuild leaves its inline
+     transform behind and the card sits permanently a few pixels low, which is
+     what made the grid look ragged. fromTo with explicit ends plus clearProps
+     means a card always lands exactly where the layout puts it, and each card
+     is marked so a rebuild only animates the new ones. */
+  function revealCards() {
+    const g = window.gsap, ST = window.ScrollTrigger;
+    const fresh = [...root.querySelectorAll(".grid .car:not([data-shown])")];
+    if (!fresh.length) return;
+    fresh.forEach((el) => el.setAttribute("data-shown", "1"));
+    if (!g || reduce || !ST) return;
+    ST.batch(fresh, {
+      start: "top 92%", once: true,
+      onEnter: (els) => {
+        g.fromTo(els, { y: 36, opacity: 0 },
+          { y: 0, opacity: 1, duration: .6, ease: "power3.out", stagger: .07, clearProps: "transform,opacity" });
+        els.forEach((el) => {
+          const st = el.querySelectorAll(".sticker");
+          if (st.length) g.fromTo(st, { scale: 1.25, opacity: 0, rotate: -8 },
+            { scale: 1, opacity: 1, rotate: 0, duration: .45, ease: "back.out(1.8)", stagger: .07, delay: .25, clearProps: "transform,opacity" });
+        });
+      }
     });
   }
 
@@ -191,6 +287,7 @@
       '<div class="empty"><h3>Nothing on the lot in that range right now.</h3><p class="muted">New cars come in every week. Call or text <a class="link" href="' + tel(S.phone) + '">' + esc(S.phone) + "</a> and tell us what you need.</p></div>";
     const c = root.querySelector("#count");
     c.textContent = list.length + (list.length === 1 ? " car" : " cars") + (F.max && F.max < sliderMax ? " up to " + L.money(F.max) : " on the lot");
+    revealCards();
   }
 
   let sliderMax = 0;
@@ -376,6 +473,9 @@
     const photos = (v.photos || []).filter((p) => p.url);
     const imgs = photos.length ? photos.map((p) => p.url) : [ui.PLACEHOLDER];
     const feats = L.lines(v.features);
+    /* The category headers stay in the stored text so the admin can keep using
+       them, but this layout prints one flat build-sheet column set. */
+    const featFlat = groupFeatures(feats).reduce((all, g) => all.concat(g.items), []);
     const specs = [["Mileage", v.mileage ? L.miles(v.mileage) + " miles" : ""], ["Trim", v.trim], ["Drivetrain", v.drivetrain], ["Engine", v.engine],
       ["Transmission", v.transmission], ["Body style", v.body_style], ["Fuel", v.fuel], ["Exterior", v.ext_color], ["Interior", v.int_color],
       ["Title", v.title_status], ["Stock #", v.stock], ["VIN", v.vin]].filter(([, x]) => x);
@@ -383,32 +483,79 @@
     const all = await store.listVehicles(false).catch(() => []);
     const similar = all.filter((x) => x.id !== v.id && x.status !== "sold" && x.body_style === v.body_style).slice(0, 4);
 
+    const cfx = carfaxUrl(v);
+    const cfxFacts = cfxRows(v);
+    const tdMsg = "Hi, I'd like to set up a test drive for the " + name + (v.stock ? " (stock #" + v.stock + ")" : "") + ". When are you free?";
+    const mpg = v.mpg_city && v.mpg_hwy ? v.mpg_city + " CITY / " + v.mpg_hwy + " HWY" : "";
+    const body = [v.body_style, v.seats ? v.seats + " SEATS" : ""].filter(Boolean).join(", ");
+    /* icon, label, value. Values read in caps the way a build sheet prints
+       them; the VIN keeps its own case because it is a serial, not a word. */
+    const spec = [
+      [SPEC.gauge, "Mileage", v.mileage ? L.miles(v.mileage) + " mi" : ""],
+      [SPEC.vin, "VIN", v.vin, true],
+      [SPEC.badge, "Trim", v.trim],
+      [SPEC.engine, "Engine", v.engine],
+      [SPEC.gearbox, "Transmission", v.transmission],
+      [SPEC.drive, "Drivetrain", v.drivetrain],
+      [SPEC.epa, "EPA economy", mpg],
+      [SPEC.fuel, "Fuel type", v.fuel],
+      [SPEC.paint, "Exterior color", v.ext_color],
+      [SPEC.seat, "Interior color", v.int_color],
+      [SPEC.doors, "Body", body],
+      [SPEC.title, "Title", v.title_status]
+    ].filter((r) => r[2]);
+    const trust = v.as_is
+      ? [[I.doc, "Sold as-is, cash only"], [I.dollar, "Financing on our other cars, SSN or ITIN"], [I.wrench, "PA State Inspection station"], [I.talk, "Hablamos español"]]
+      : [[I.shield, "3-Month / 3,000-Mile Drivetrain Warranty"], [I.dollar, "Financing with a SSN or an ITIN"], [I.wrench, "PA State Inspection station"], [I.talk, "Hablamos español"]];
+
     root.innerHTML = header() +
       '<main class="wrap vd">' +
-      '<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html#inventory">Inventory</a><span aria-hidden="true">/</span><span>' + esc(short) + "</span></nav>" +
+      '<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html#inventory">Inventory</a><span aria-hidden="true">/</span>' +
+        (v.make ? '<span>' + esc(v.make) + "</span><span aria-hidden=\"true\">/</span>" : "") +
+        "<span>" + esc(short) + "</span></nav>" +
       '<div class="top2"><div class="gallery"><div class="main"><img id="gmain" src="' + esc(imgs[0]) + '" alt="' + esc(name) + '" width="960" height="720">' + stickers(v, true) +
-      (imgs.length > 1 ? '<button class="nav prev" data-step="-1" aria-label="Previous photo">' + I.left + '</button><button class="nav next" data-step="1" aria-label="Next photo">' + I.right + '</button><span class="count" id="gcount">1 / ' + imgs.length + "</span>" : "") +
+      (imgs.length > 1 ? '<button class="nav prev" data-step="-1" aria-label="Previous photo">' + I.left + '</button><button class="nav next" data-step="1" aria-label="Next photo">' + I.right + '</button>' : "") +
+      '<span class="count" id="gcount">1 / ' + imgs.length + "</span>" +
+      '<button class="expand" id="gzoom" aria-label="View photos full screen">' + I.expand + "</button>" +
       "</div>" + (imgs.length > 1 ? '<div class="thumbs">' + imgs.map((u, i) => '<button data-i="' + i + '" aria-current="' + (i === 0) + '" aria-label="Photo ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy"></button>').join("") + "</div>" : "") + "</div>" +
       '<aside class="vd-info">' +
       "<h1>" + esc(short) + "</h1>" +
-      '<p class="sub">' + esc([v.trim, v.drivetrain, v.mileage ? L.miles(v.mileage) + " miles" : ""].filter(Boolean).join(" · ")) + "</p>" +
+      '<p class="sub">' + esc([v.trim, driveLabel(v), v.mileage ? L.miles(v.mileage) + " miles" : ""].filter(Boolean).join(" · ")) + "</p>" +
       '<p class="price" style="margin:0">' + (sold ? "Sold" : v.price ? L.money(v.price) + "<small>plus tax and fees</small>" : "Call for price") + "</p>" +
       (sold ? '<p>This one found a new home. <a class="link" href="index.html#inventory">See what is on the lot now</a></p>' :
       '<div class="acts">' +
-      (v.as_is ? "" : '<a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a>') +
+      (v.as_is ? "" : '<a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener" data-ev="apply_financing">Apply for financing</a>') +
       '<div class="two"><a class="btn btn-sm" href="' + tel(S.phone) + '">' + I.phone + "Call</a>" +
-      '<a class="btn btn-sm" href="' + sms(S.textPhone || S.phone, msg) + '">Text</a>' +
-      "" +
-      '</div><p class="note">Call or text us at ' + esc(S.textPhone || S.phone) + '. Hablamos espa\u00f1ol.</p></div>') +
-      (v.as_is ? '<div class="warranty" style="margin:0"><b>As-is</b><p>Sold as-is, cash only, no warranty. Come see it and hear it run.</p></div>'
-        : '<div class="warranty" style="margin:0"><b>3 mo<br>3,000 mi</b><p>Drivetrain warranty included, and extended warranties are available when you finance.</p></div>') +
+      '<a class="btn btn-sm" href="' + sms(S.textPhone || S.phone, msg) + '">' + I.sms + "Text</a></div>" +
+      '<div class="two"><a class="btn btn-sm" href="' + sms(S.textPhone || S.phone, tdMsg) + '" data-ev="test_drive">' + I.cal + "Test drive</a>" +
+      (cfx ? '<a class="btn btn-sm" href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow" data-ev="carfax_click">' + I.doc + "Carfax</a>"
+           : '<button type="button" class="btn btn-sm" id="share-btn">' + I.share + "Share</button>") + "</div>" +
+      (cfx ? '<button type="button" class="btn btn-sm btn-wide" id="share-btn">' + I.share + "Share this car</button>" : "") +
+      '<p class="note">Call or text us at ' + esc(S.textPhone || S.phone) + ". Hablamos español.</p></div>") +
+      (cfxFacts.length ? '<section class="cfxchips" aria-labelledby="cfx-title">' +
+        '<h2 id="cfx-title">Vehicle history</h2>' +
+        '<ul>' + cfxFacts.map(([, t, tone]) => '<li' + (tone ? ' class="' + tone + '"' : "") + "><span>" + esc(t) + "</span></li>").join("") +
+        (cfx ? '<li class="more"><a href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow" data-ev="carfax_click">View full CARFAX</a></li>' : "") +
+        "</ul></section>" : "") +
+      '<ul class="trust">' + trust.map(([ic, t]) => "<li>" + ic + "<span>" + esc(t) + "</span></li>").join("") + "</ul>" +
       "</aside></div>" +
-      '<section class="sec" data-reveal aria-labelledby="specs-title"><h2 id="specs-title">The details</h2><dl class="specs">' + specs.map(([k, x]) => "<div><dt>" + esc(k) + "</dt><dd>" + esc(x) + "</dd></div>").join("") + "</dl></section>" +
-      (feats.length ? '<section class="sec" data-reveal aria-labelledby="feat-title"><h2 id="feat-title">What it has</h2><ul class="feat">' + feats.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul></section>" : "") +
+      (spec.length ? '<section class="sec" data-reveal aria-labelledby="specs-title"><h2 id="specs-title">The details</h2><div class="specrows">' +
+        spec.map(([ic, k, x, keepCase]) => '<div class="specrow">' + ic +
+          '<div><span>' + esc(k) + '</span><b' + (keepCase ? ' class="nocaps"' : "") + ">" + esc(x) + "</b></div></div>").join("") +
+        "</div></section>" : "") +
+      (featFlat.length ? '<section class="sec" data-reveal aria-labelledby="feat-title"><h2 id="feat-title">Equipment</h2>' +
+        '<ul class="eqlist">' + featFlat.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul></section>" : "") +
       (v.description ? '<section class="sec" data-reveal><h2>About this car</h2><p class="lead">' + esc(v.description) + "</p></section>" : "") +
       (!v.as_is ? '<section class="sec" data-reveal aria-labelledby="why-title"><h2 id="why-title">Why buy from us</h2><p class="lead">' + esc(S.whyBuy) + "</p></section>" : "") +
       (similar.length ? '<section class="sec" data-reveal aria-labelledby="sim-title"><h2 id="sim-title">More ' + esc((v.body_style || "cars").toLowerCase() + (/s$/.test(v.body_style || "") ? "" : "s")) + ' on the lot</h2><div class="grid">' + similar.map(carCard).join("") + "</div></section>" : "") +
-      "</main>" + footer();
+      "</main>" +
+      (sold ? "" : '<div class="mobar"><a href="' + tel(S.phone) + '">' + I.phone + "Call</a>" +
+        '<a href="' + sms(S.textPhone || S.phone, msg) + '">' + I.sms + "Text</a>" +
+        (v.as_is ? "" : '<a class="go" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener" data-ev="apply_financing">Apply</a>') + "</div>") +
+      '<div class="lightbox" id="lightbox" hidden><button class="lb-close" aria-label="Close">' + I.close + "</button>" +
+      '<button class="lb-nav prev" data-step="-1" aria-label="Previous photo">' + I.left + '</button>' +
+      '<img id="lbimg" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><button class="lb-nav next" data-step="1" aria-label="Next photo">' + I.right + "</button>" +
+      '<span class="lb-count" id="lbcount"></span></div>' + footer();
     bindHeader();
 
     let cur = 0;
@@ -418,8 +565,47 @@
       const c = root.querySelector("#gcount"); if (c) c.textContent = cur + 1 + " / " + imgs.length;
       root.querySelectorAll(".thumbs button").forEach((b, j) => b.setAttribute("aria-current", j === cur ? "true" : "false"));
     };
-    root.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => show(cur + +b.dataset.step)));
+    root.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); show(cur + +b.dataset.step); }));
     root.querySelectorAll(".thumbs [data-i]").forEach((b) => b.addEventListener("click", () => show(+b.dataset.i)));
+
+    /* Full-screen photos. Buyers judge a used car on the pictures, so let them
+       fill the screen rather than squint at a column. */
+    const lb = root.querySelector("#lightbox"), lbImg = root.querySelector("#lbimg"), lbCount = root.querySelector("#lbcount");
+    const paintLb = () => { if (!lb) return; lbImg.src = imgs[cur]; lbImg.alt = name + ", photo " + (cur + 1); lbCount.textContent = cur + 1 + " / " + imgs.length; };
+    const openLb = () => { if (!lb) return; paintLb(); lb.hidden = false; document.body.style.overflow = "hidden"; lb.querySelector(".lb-close").focus(); };
+    const closeLb = () => { if (!lb) return; lb.hidden = true; document.body.style.overflow = ""; };
+    const zoom = root.querySelector("#gzoom"); if (zoom) zoom.addEventListener("click", openLb);
+    const gmain = root.querySelector("#gmain"); if (gmain) { gmain.style.cursor = "zoom-in"; gmain.addEventListener("click", openLb); }
+    if (lb) {
+      lb.querySelector(".lb-close").addEventListener("click", closeLb);
+      lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+      lb.querySelectorAll(".lb-nav").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); show(cur + +b.dataset.step); paintLb(); }));
+    }
+    document.addEventListener("keydown", (e) => {
+      if (lb && !lb.hidden) {
+        if (e.key === "Escape") closeLb();
+        if (e.key === "ArrowLeft") { show(cur - 1); paintLb(); }
+        if (e.key === "ArrowRight") { show(cur + 1); paintLb(); }
+        return;
+      }
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === "ArrowLeft") show(cur - 1);
+      if (e.key === "ArrowRight") show(cur + 1);
+    });
+
+    /* Share: the phone's own share sheet where it exists, clipboard otherwise. */
+    const sh = root.querySelector("#share-btn");
+    if (sh) sh.addEventListener("click", async () => {
+      const url = location.href, title = name + " \u2014 " + S.name;
+      try {
+        if (navigator.share) { await navigator.share({ title, text: title, url }); return; }
+        await navigator.clipboard.writeText(url);
+        const was = sh.innerHTML; sh.innerHTML = I.check + "Link copied";
+        setTimeout(() => { sh.innerHTML = was; }, 1800);
+      } catch (err) { /* the person cancelled the share sheet */ }
+    });
+
+    root.querySelectorAll("[data-ev]").forEach((el) => el.addEventListener("click", () => ev(el.dataset.ev, { car: name, stock: v.stock || "" })));
 
     /* SEO */
     const title = (sold ? "SOLD: " : "Used ") + name + " for Sale in " + S.city + ", " + S.state + " | " + S.name;

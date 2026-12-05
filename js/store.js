@@ -102,7 +102,13 @@
 
   const clean = (v) => {
     const out = { ...v };
-    ["year", "mileage"].forEach((k) => { out[k] = out[k] === "" || out[k] == null ? null : parseInt(out[k], 10); });
+    /* Every integer column: an empty admin field has to reach Postgres as null,
+       not as "", or the upsert is rejected. */
+    ["year", "mileage", "mpg_city", "mpg_hwy", "seats",
+     "cfx_owners", "cfx_accident_count", "cfx_service"].forEach((k) => {
+      const n = parseInt(out[k], 10);
+      out[k] = out[k] === "" || out[k] == null || isNaN(n) ? null : n;
+    });
     out.price = out.price === "" || out.price == null ? null : Number(out.price);
     return out;
   };

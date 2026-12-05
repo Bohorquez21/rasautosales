@@ -303,3 +303,21 @@ h1, h2, h3 { font-family: var(--head); letter-spacing: 0; }
 .pc-sticker.sm { transform: none; font-size: 11px; padding: 4px 7px 3px; }
 .note-warn { background: var(--accent-soft); color: #5a430f; }
 .note-err { background: var(--sold-soft); color: var(--sold); }
+
+/* Drag to reorder photos. The grip is the touch handle, so a finger can still
+   scroll the page by dragging anywhere else on the tile. */
+.photo { cursor: grab; }
+.photo:active { cursor: grabbing; }
+.photo .grip {
+  position: absolute; top: 6px; right: 6px; z-index: 2;
+  width: 30px; height: 30px; border-radius: 7px;
+  background: rgba(255,255,255,.92); color: #444;
+  display: grid; place-items: center;
+  font-size: 15px; line-height: 1; letter-spacing: 1px;
+  cursor: grab; touch-action: none; user-select: none;
+  opacity: 0; transition: opacity .15s;
+}
+.photo:hover .grip, .photo.dragging .grip { opacity: 1; }
+@media (hover: none) { .photo .grip { opacity: 1; } }
+.photo.dragging { opacity: .55; transform: scale(.96); border-color: var(--accent); cursor: grabbing; }
+.photos { touch-action: pan-y; }
