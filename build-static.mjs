@@ -98,28 +98,34 @@ function page(v) {
   const cfx = v.vin && cfxCode
     ? "https://www.carfax.com/VehicleHistory/p/Report.cfx?partner=" + encodeURIComponent(cfxCode) + "&vin=" + encodeURIComponent(v.vin)
     : "";
-  const mpg = v.mpg_city && v.mpg_hwy ? v.mpg_city + " / " + v.mpg_hwy : "";
+  const mpg = v.mpg_city && v.mpg_hwy ? v.mpg_city + " CITY / " + v.mpg_hwy + " HWY" : "";
+  const bodyLine = [v.body_style, v.seats ? v.seats + " SEATS" : ""].filter(Boolean).join(", ");
   const specCards = [
-    [v.mileage ? miles(v.mileage) + " mi" : "", "Mileage"], [v.engine, "Engine"], [v.transmission, "Transmission"],
-    [v.drivetrain, "Drivetrain"], [mpg, "EPA city / hwy mpg"], [v.seats ? v.seats + " seats" : "", "Seating"],
-    [v.body_style, "Body style"], [v.fuel, "Fuel"], [v.ext_color, "Exterior"],
-    [v.int_color, "Interior"], [v.title_status, "Title"], [v.vin, "VIN"]
-  ].filter(([x]) => x);
+    ["Mileage", v.mileage ? miles(v.mileage) + " mi" : ""], ["VIN", v.vin, true], ["Trim", v.trim],
+    ["Engine", v.engine], ["Transmission", v.transmission], ["Drivetrain", v.drivetrain],
+    ["EPA economy", mpg], ["Fuel type", v.fuel], ["Exterior color", v.ext_color],
+    ["Interior color", v.int_color], ["Body", bodyLine], ["Title", v.title_status]
+  ].filter((r) => r[1]);
 
   /* Same history facts the live page shows, so a crawler sees them too. */
   const cfxFacts = [];
   const owners = Number(v.cfx_owners) || 0;
-  if (owners === 1) cfxFacts.push(["CARFAX 1-Owner vehicle", "good"]);
-  else if (owners > 1) cfxFacts.push([owners + " previous owners", ""]);
+  const oneOwner = owners === 1;
+  /* The 1-Owner decal says it better than a line of text would. */
+  if (owners > 1) cfxFacts.push([owners + " previous owners", ""]);
   const acc = String(v.cfx_accidents || "").trim().toLowerCase();
   const accN = Number(v.cfx_accident_count) || 0;
-  if (acc === "none") cfxFacts.push(["No accidents reported", "good"]);
-  else if (acc) {
+  if (acc === "none") cfxFacts.push(["No accidents or damage reported", "good"]);
+  else if (acc === "accident") {
+    cfxFacts.push([accN > 1 ? accN + " accidents reported" : "1 accident reported", "warn"]);
+  } else if (acc) {
     const word = acc === "minor" ? "minor damage" : acc + " damage";
-    cfxFacts.push([accN > 1 ? accN + " " + word + " reports" : "1 " + word + " report", "warn"]);
+    cfxFacts.push([accN > 1 ? accN + " " + word + " reports" : "Damage reported: " + word, "warn"]);
   }
-  if (Number(v.cfx_service)) cfxFacts.push([Number(v.cfx_service) + " service records", ""]);
+  if (Number(v.cfx_service)) cfxFacts.push([Number(v.cfx_service) + " service history records", ""]);
   if (v.cfx_use) cfxFacts.push([String(v.cfx_use), ""]);
+  const cfxWhenM = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v.cfx_checked || ""));
+  const cfxWhen = cfxWhenM ? Number(cfxWhenM[2]) + "/" + Number(cfxWhenM[3]) + "/" + cfxWhenM[1] : "";
 
   /* A line ending in a colon opens a group; mirrors groupFeatures() in public.js. */
   const featGroups = [];
@@ -132,6 +138,7 @@ function page(v) {
     curG.items.push(t);
   });
   const groups = featGroups.filter((g) => g.items.length);
+  const featFlat = groups.reduce((all, g) => all.concat(g.items), []);
   const trustLines = v.as_is
     ? ["Sold as-is, cash only", "Financing on our other cars, SSN or ITIN", "PA State Inspection station", "Hablamos español"]
     : ["3-Month / 3,000-Mile Drivetrain Warranty", "Financing with a SSN or an ITIN", "PA State Inspection station", "Hablamos español"];
@@ -151,17 +158,24 @@ function page(v) {
       (v.as_is ? "" : '<a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a>') +
       '<div class="two"><a class="btn btn-sm" href="tel:+1' + tel10 + '">Call ' + esc(S.phone) + "</a>" +
       (cfx ? '<a class="btn btn-sm" href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow">View Carfax</a>' : "") + "</div></div>") +
-    (cfxFacts.length ? '<section class="cfxbox"><h2>Vehicle history</h2><ul>' +
-      cfxFacts.map(([t, tone]) => "<li" + (tone ? ' class="' + tone + '"' : "") + "><span>" + esc(t) + "</span></li>").join("") + "</ul>" +
-      (cfx ? '<a class="link" href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow">See the full CARFAX report</a>' : "") + "</section>" : "") +
+    (cfxFacts.length || oneOwner || cfx ? '<section class="cfxcard">' +
+      '<header><img src="assets/carfax/wordmark.webp" alt="CARFAX" width="420" height="82"><h2>Vehicle history</h2></header>' +
+      '<div class="cfxbody">' +
+      (cfxFacts.length ? "<ul>" +
+        cfxFacts.map(([t, tone]) => "<li" + (tone ? ' class="' + tone + '"' : "") + "><span>" + esc(t) + "</span></li>").join("") + "</ul>"
+        : '<p class="cfxempty">Full vehicle history report for this VIN, free to view.</p>') +
+      (oneOwner ? '<img class="cfx-owner" src="assets/carfax/one-owner.webp" alt="CARFAX 1-Owner vehicle" width="560" height="563" loading="lazy">' : "") +
+      (cfx ? '<a class="cfxbtn" href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow">' +
+        '<img src="assets/carfax/smtc.webp" alt="Show me the CARFAX" width="301" height="102" loading="lazy"></a>' : "") +
+      (cfxWhen ? '<p class="cfxnote">As reported to CARFAX on ' + esc(cfxWhen) + "</p>" : "") +
+      "</div></section>" : "") +
     '<ul class="trust">' + trustLines.map((t) => "<li><span>" + esc(t) + "</span></li>").join("") + "</ul>" +
     "</aside></div>" +
-    (specCards.length ? '<section class="sec"><h2>The details</h2><div class="specgrid">' +
-      specCards.map(([x, k]) => "<div><b>" + esc(x) + "</b><span>" + esc(k) + "</span></div>").join("") + "</div></section>" : "") +
-    (groups.length ? '<section class="sec"><h2>What it has</h2><div class="featwrap">' +
-      groups.map((g) => '<div class="featgroup">' + (g.title ? "<h3>" + esc(g.title) + "</h3>" : "") +
-        '<ul class="feat">' + g.items.map((f) => "<li><span>" + esc(f) + "</span></li>").join("") + "</ul></div>").join("") +
-      "</div></section>" : "") +
+    (specCards.length ? '<section class="sec"><h2>The details</h2><div class="specrows">' +
+      specCards.map(([k, x, keepCase]) => '<div class="specrow"><div><span>' + esc(k) + '</span><b' +
+        (keepCase ? ' class="nocaps"' : "") + ">" + esc(x) + "</b></div></div>").join("") + "</div></section>" : "") +
+    (featFlat.length ? '<section class="sec"><h2>Equipment</h2><ul class="eqlist">' +
+      featFlat.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul></section>" : "") +
     (v.description ? '<section class="sec"><h2>About this car</h2><p class="lead">' + esc(v.description) + "</p></section>" : "") +
     (v.as_is ? "" : '<section class="sec"><h2>Why buy from us</h2><p class="lead">' + esc(S.whyBuy) + "</p></section>") +
     "</main>";

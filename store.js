@@ -62,7 +62,7 @@
       list = SEED.map((v, i) => ({
         ...v, id: "demo-" + (v.stock || i),
         created_at: new Date(Date.now() - i * 86400000).toISOString(),
-        updated_at: nowIso(), sold_at: null
+        updated_at: nowIso(), sold_at: v.sold_at || null
       }));
       await kvSet("vehicles", list);
     }
@@ -110,6 +110,8 @@
       out[k] = out[k] === "" || out[k] == null || isNaN(n) ? null : n;
     });
     out.price = out.price === "" || out.price == null ? null : Number(out.price);
+    /* Date columns reject "" the same way integer columns do. */
+    ["cfx_checked"].forEach((k) => { if (out[k] === "") out[k] = null; });
     return out;
   };
 
