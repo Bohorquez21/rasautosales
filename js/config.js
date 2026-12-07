@@ -35,6 +35,13 @@ window.SITE_CONFIG = {
     whyBuy:
       "Every vehicle in our inventory undergoes a multi-point inspection through our shop to ensure it's road-ready for you. We stand behind our cars with a 3-Month / 3,000-Mile Drivetrain Warranty included at no extra cost, and extended warranties are available when you finance. As a family-owned dealership, we've built our reputation on being a business the community can trust.",
     siteUrl: "https://rasauto51.com",
+    carfaxPartner: "DVW_1",
+
+    /* How many days a sold car keeps showing on the inventory grid, marked
+       SOLD, before it drops off. 0 removes them the moment they are marked
+       sold. Cars marked sold before this site started stamping a date are
+       never shown, since there is no way to tell how old they are. */
+    soldDays: 14,
 
     // Analytics and verification. Paste IDs in Admin > Settings; blank = off.
     ga4Id: "",              // G-XXXXXXXXXX

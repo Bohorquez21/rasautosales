@@ -110,17 +110,22 @@ function page(v) {
   /* Same history facts the live page shows, so a crawler sees them too. */
   const cfxFacts = [];
   const owners = Number(v.cfx_owners) || 0;
-  if (owners === 1) cfxFacts.push(["CARFAX 1-Owner vehicle", "good"]);
-  else if (owners > 1) cfxFacts.push([owners + " previous owners", ""]);
+  const oneOwner = owners === 1;
+  /* The 1-Owner decal says it better than a line of text would. */
+  if (owners > 1) cfxFacts.push([owners + " previous owners", ""]);
   const acc = String(v.cfx_accidents || "").trim().toLowerCase();
   const accN = Number(v.cfx_accident_count) || 0;
-  if (acc === "none") cfxFacts.push(["No accidents reported", "good"]);
-  else if (acc) {
+  if (acc === "none") cfxFacts.push(["No accidents or damage reported", "good"]);
+  else if (acc === "accident") {
+    cfxFacts.push([accN > 1 ? accN + " accidents reported" : "1 accident reported", "warn"]);
+  } else if (acc) {
     const word = acc === "minor" ? "minor damage" : acc + " damage";
-    cfxFacts.push([accN > 1 ? accN + " " + word + " reports" : "1 " + word + " report", "warn"]);
+    cfxFacts.push([accN > 1 ? accN + " " + word + " reports" : "Damage reported: " + word, "warn"]);
   }
-  if (Number(v.cfx_service)) cfxFacts.push([Number(v.cfx_service) + " service records", ""]);
+  if (Number(v.cfx_service)) cfxFacts.push([Number(v.cfx_service) + " service history records", ""]);
   if (v.cfx_use) cfxFacts.push([String(v.cfx_use), ""]);
+  const cfxWhenM = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v.cfx_checked || ""));
+  const cfxWhen = cfxWhenM ? Number(cfxWhenM[2]) + "/" + Number(cfxWhenM[3]) + "/" + cfxWhenM[1] : "";
 
   /* A line ending in a colon opens a group; mirrors groupFeatures() in public.js. */
   const featGroups = [];
@@ -153,9 +158,17 @@ function page(v) {
       (v.as_is ? "" : '<a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a>') +
       '<div class="two"><a class="btn btn-sm" href="tel:+1' + tel10 + '">Call ' + esc(S.phone) + "</a>" +
       (cfx ? '<a class="btn btn-sm" href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow">View Carfax</a>' : "") + "</div></div>") +
-    (cfxFacts.length ? '<section class="cfxchips"><h2>Vehicle history</h2><ul>' +
-      cfxFacts.map(([t, tone]) => "<li" + (tone ? ' class="' + tone + '"' : "") + "><span>" + esc(t) + "</span></li>").join("") +
-      (cfx ? '<li class="more"><a href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow">View full CARFAX</a></li>' : "") + "</ul></section>" : "") +
+    (cfxFacts.length || oneOwner || cfx ? '<section class="cfxcard">' +
+      '<header><img src="assets/carfax/wordmark.webp" alt="CARFAX" width="420" height="82"><h2>Vehicle history</h2></header>' +
+      '<div class="cfxbody">' +
+      (cfxFacts.length ? "<ul>" +
+        cfxFacts.map(([t, tone]) => "<li" + (tone ? ' class="' + tone + '"' : "") + "><span>" + esc(t) + "</span></li>").join("") + "</ul>"
+        : '<p class="cfxempty">Full vehicle history report for this VIN, free to view.</p>') +
+      (oneOwner ? '<img class="cfx-owner" src="assets/carfax/one-owner.webp" alt="CARFAX 1-Owner vehicle" width="560" height="563" loading="lazy">' : "") +
+      (cfx ? '<a class="cfxbtn" href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow">' +
+        '<img src="assets/carfax/smtc.webp" alt="Show me the CARFAX" width="301" height="102" loading="lazy"></a>' : "") +
+      (cfxWhen ? '<p class="cfxnote">As reported to CARFAX on ' + esc(cfxWhen) + "</p>" : "") +
+      "</div></section>" : "") +
     '<ul class="trust">' + trustLines.map((t) => "<li><span>" + esc(t) + "</span></li>").join("") + "</ul>" +
     "</aside></div>" +
     (specCards.length ? '<section class="sec"><h2>The details</h2><div class="specrows">' +

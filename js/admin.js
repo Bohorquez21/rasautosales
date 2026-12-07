@@ -17,7 +17,7 @@
     return {
       id: null, stock: "", vin: "", year: "", make: "", model: "", trim: "", body_style: "", engine: "",
       transmission: "", drivetrain: "", fuel: "Gasoline", ext_color: "", int_color: "", mileage: "", price: "",
-      mpg_city: "", mpg_hwy: "", seats: "", cfx_owners: "", cfx_accidents: "", cfx_accident_count: "", cfx_service: "", cfx_use: "",
+      mpg_city: "", mpg_hwy: "", seats: "", cfx_owners: "", cfx_accidents: "", cfx_accident_count: "", cfx_service: "", cfx_use: "", cfx_checked: "",
       title_status: "Clean", as_is: false, descriptors: ["", "", ""], badges: [], features: "", description: "",
       photos: [], status: "available"
     };
@@ -237,7 +237,8 @@
     } else if (opts.textarea) {
       input = '<textarea id="' + id + '" data-f="' + key + '" placeholder="' + esc(opts.ph || "") + '">' + esc(val) + "</textarea>";
     } else {
-      input = '<input id="' + id + '" data-f="' + key + '" value="' + esc(val) + '" placeholder="' + esc(opts.ph || "") + '"' +
+      input = '<input id="' + id + '" data-f="' + key + '"' + (opts.date ? ' type="date"' : "") +
+        ' value="' + esc(val) + '" placeholder="' + esc(opts.ph || "") + '"' +
         (opts.numeric ? ' inputmode="numeric"' : "") + (opts.list ? ' list="' + opts.list + '"' : "") + ' autocomplete="off">';
     }
     return '<div class="field' + filled + '"><label for="' + id + '">' + esc(label) + "</label>" + input + (opts.hint ? '<span class="hint">' + esc(opts.hint) + "</span>" : "") + "</div>";
@@ -275,10 +276,11 @@
       '<section class="panel"><h2><span class="step">\u2605</span>Vehicle history (Carfax)</h2><div class="stack">' +
       '<p class="hint" style="color:var(--muted);font-size:13px;margin:0">Open the Carfax report for this VIN and copy the numbers across. Anything you leave blank is simply left off the listing.</p>' +
       '<div class="grid-3">' + fld("cfx_owners", "Owners", { numeric: true, ph: "1" }) +
-        fld("cfx_accidents", "Accidents", { options: ["", "none", "minor", "moderate", "severe"] }) +
+        fld("cfx_accidents", "Accidents", { options: ["", "none", "accident", "minor", "moderate", "severe"] }) +
         fld("cfx_accident_count", "How many", { numeric: true, ph: "0" }) + "</div>" +
       '<div class="grid-3">' + fld("cfx_service", "Service records", { numeric: true, ph: "26" }) +
-        fld("cfx_use", "Use", { options: ["", "Personal Vehicle", "Corporate Vehicle", "Personal Lease", "Personal Lease, Personal", "Rental Vehicle", "Government Vehicle"] }) + "</div>" +
+        fld("cfx_use", "Use", { options: ["", "Personal Vehicle", "Corporate Vehicle", "Personal Lease", "Personal Lease, Personal", "Rental Vehicle", "Government Vehicle"] }) +
+        fld("cfx_checked", "Report pulled", { date: true, hint: "Shown on the listing so buyers know how current it is" }) + "</div>" +
       "</div></section>" +
 
       /* 2. Price */

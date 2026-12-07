@@ -48,6 +48,12 @@
     title: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.4-3.1 7.9-8 9-4.9-1.1-8-4.6-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
   };
 
+  /* Two icons the history card needs that the spec set does not carry. */
+  var CFX = {
+    people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="7.5" r="3.2"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4"/><path d="M15.4 4.7a3.2 3.2 0 0 1 0 5.6"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6v5.2"/><path d="M12 16.3h.01"/></svg>'
+  };
+
   /* Carfax gives each dealer a partner code; the report link is that plus the VIN. */
   function carfaxUrl(v) {
     const vin = (v.vin || "").trim();
@@ -60,21 +66,54 @@
   function cfxRows(v) {
     const rows = [];
     const owners = Number(v.cfx_owners) || 0;
-    if (owners === 1) rows.push([I.check, "CARFAX 1-Owner vehicle", "good"]);
-    else if (owners > 1) rows.push([I.doc, owners + " previous owners", ""]);
+    if (owners === 1) rows.push([I.check, "CARFAX 1-Owner vehicle", "good", "owner"]);
+    else if (owners > 1) rows.push([CFX.people, owners + " previous owners", "", "owner"]);
 
     const acc = (v.cfx_accidents || "").trim().toLowerCase();
     const n = Number(v.cfx_accident_count) || 0;
-    if (acc === "none") rows.push([I.check, "No accidents reported", "good"]);
-    else if (acc) {
+    if (acc === "none") rows.push([I.check, "No accidents or damage reported", "good", "acc"]);
+    else if (acc === "accident") {
+      /* Carfax sometimes reports an accident without grading the damage. */
+      rows.push([CFX.alert, (n > 1 ? n + " accidents reported" : "1 accident reported"), "warn", "acc"]);
+    } else if (acc) {
       const word = acc === "minor" ? "minor damage" : acc + " damage";
-      rows.push([I.doc, (n > 1 ? n + " " + word + " reports" : "1 " + word + " report"), "warn"]);
+      rows.push([CFX.alert, (n > 1 ? n + " " + word + " reports" : "Damage reported: " + word), "warn", "acc"]);
     }
 
     const svc = Number(v.cfx_service) || 0;
-    if (svc) rows.push([I.wrench, svc + " service records", ""]);
-    if (v.cfx_use) rows.push([I.doc, String(v.cfx_use), ""]);
+    if (svc) rows.push([I.wrench, svc + " service history records", "", "svc"]);
+    if (v.cfx_use) rows.push([I.doc, String(v.cfx_use), "", "use"]);
     return rows;
+  }
+
+  /* Carfax stamps its reports M/D/YYYY, so the date we show matches theirs. */
+  function cfxDate(x) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(x || ""));
+    return m ? Number(m[2]) + "/" + Number(m[3]) + "/" + m[1] : "";
+  }
+
+  /* The history panel, on white on purpose: the CARFAX badges are drawn for a
+     light background, and the inset reads as the official thing it is. The
+     1-Owner decal replaces the 1-Owner line rather than repeating it. */
+  function cfxCard(v, cfx, rows) {
+    const oneOwner = Number(v.cfx_owners) === 1;
+    const facts = rows.filter((r) => !(oneOwner && r[3] === "owner"));
+    if (!facts.length && !oneOwner && !cfx) return "";
+    const when = cfxDate(v.cfx_checked);
+    return '<section class="cfxcard" aria-labelledby="cfx-title">' +
+      '<header><img src="assets/carfax/wordmark.webp" alt="CARFAX" width="420" height="82">' +
+        '<h2 id="cfx-title">Vehicle history</h2></header>' +
+      '<div class="cfxbody">' +
+      (facts.length ? "<ul>" + facts.map(([ic, t, tone]) =>
+        "<li" + (tone ? ' class="' + tone + '"' : "") + ">" + ic + "<span>" + esc(t) + "</span></li>").join("") + "</ul>"
+        /* Nothing typed in yet: say what the button is for rather than
+           leaving a panel headed "Vehicle history" with no history in it. */
+        : '<p class="cfxempty">Full vehicle history report for this VIN, free to view.</p>') +
+      (oneOwner ? '<img class="cfx-owner" src="assets/carfax/one-owner.webp" alt="CARFAX 1-Owner vehicle" width="560" height="563" loading="lazy">' : "") +
+      (cfx ? '<a class="cfxbtn" href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow" data-ev="carfax_click">' +
+        '<img src="assets/carfax/smtc.webp" alt="Show me the CARFAX" width="301" height="102" loading="lazy"></a>' : "") +
+      (when ? '<p class="cfxnote">As reported to CARFAX on ' + esc(when) + "</p>" : "") +
+      "</div></section>";
   }
 
   /* Lines ending in a colon start a new group, so one textarea in the admin
@@ -119,6 +158,7 @@
       "<div><strong>Hours</strong><span>" + esc(S.salesHours ? "Sales\n" + S.salesHours : "Sales: call or text for today's hours") + "</span><span>" + esc(S.serviceHours ? "Service\n" + S.serviceHours : "") + "</span></div>" +
       "</div>" +
       '<div class="foot-logo"><img src="assets/brand/ras-logo-stacked-on-dark.svg" width="380" height="236" alt="' + esc(S.name) + '" loading="lazy"><p>Where value meets the road</p></div>' +
+      '<div class="foot-badges"><a href="https://www.carfax.com/" target="_blank" rel="noopener nofollow" aria-label="CARFAX Advantage Dealer"><img src="assets/carfax/advantage.webp" alt="CARFAX Advantage Dealer" width="360" height="265" loading="lazy"></a></div>' +
       '<div class="legal"><span>© ' + new Date().getFullYear() + " " + esc(S.name) + ", Inc. All rights reserved. Hablamos español.</span><a href=\"admin.html\">Staff login</a></div>" +
       "</div></footer>"
     );
@@ -126,10 +166,23 @@
 
   function stickers(v, large) {
     const list = (v.badges || []).filter(Boolean).slice(0, 3);
+    if (v.status === "sold") return '<div class="stickers"><span class="sticker' + (large ? " lg" : "") + ' is-sold">Sold</span></div>';
     if (v.status === "pending") list.unshift("Sale pending");
     if (v.as_is) list.push("As-is special");
     if (!list.length) return "";
     return '<div class="stickers">' + list.map((b) => '<span class="sticker' + (large ? " lg" : "") + (b === "Sale pending" ? " is-pending" : "") + '">' + esc(b) + "</span>").join("") + "</div>";
+  }
+
+  /* A sold car stays on the grid for a while so the lot looks like it moves
+     and so somebody who saw it elsewhere still lands somewhere useful. No
+     sold_at means it was marked sold before we started stamping the date,
+     so it stays hidden rather than showing up as if it just went. */
+  function soldRecently(v) {
+    if (v.status !== "sold") return false;
+    const days = Number(S.soldDays);
+    if (!days || !v.sold_at) return false;
+    const when = Date.parse(v.sold_at);
+    return !isNaN(when) && Date.now() - when < days * 86400000;
   }
 
   function photoOf(v) { const p = v.photos && v.photos[0]; return (p && (p.thumb || p.url)) || ui.PLACEHOLDER; }
@@ -156,7 +209,7 @@
 
   function carCard(v) {
     return (
-      '<a class="car" href="' + esc(carUrl(v)) + '">' +
+      '<a class="car' + (v.status === "sold" ? " sold" : "") + '" href="' + esc(carUrl(v)) + '">' +
       '<div class="ph"><img src="' + esc(photoOf(v)) + '" alt="' + esc(L.name(v, true)) + '" width="960" height="720" loading="lazy">' + stickers(v) + "</div>" +
       '<div class="body"><h3>' + esc(titleOf(v)) + "</h3>" +
       '<div class="meta"><span class="price">' + (v.price ? L.money(v.price) : "Call") + "</span></div>" +
@@ -282,11 +335,18 @@
       year: (a, b) => (b.year || 0) - (a.year || 0)
     };
     list.sort(by[F.sort]);
+    /* Whatever the chosen sort, everything for sale comes before anything
+       sold, so the grid never opens on a car nobody can buy. */
+    list.sort((a, b) => (a.status === "sold" ? 1 : 0) - (b.status === "sold" ? 1 : 0));
     const grid = root.querySelector("#grid");
     grid.innerHTML = list.length ? list.map(carCard).join("") :
       '<div class="empty"><h3>Nothing on the lot in that range right now.</h3><p class="muted">New cars come in every week. Call or text <a class="link" href="' + tel(S.phone) + '">' + esc(S.phone) + "</a> and tell us what you need.</p></div>";
     const c = root.querySelector("#count");
-    c.textContent = list.length + (list.length === 1 ? " car" : " cars") + (F.max && F.max < sliderMax ? " up to " + L.money(F.max) : " on the lot");
+    const forSale = list.filter((v) => v.status !== "sold").length;
+    const justSold = list.length - forSale;
+    c.textContent = forSale + (forSale === 1 ? " car" : " cars") +
+      (F.max && F.max < sliderMax ? " up to " + L.money(F.max) : " on the lot") +
+      (justSold ? " \u00B7 " + justSold + " just sold" : "");
     revealCards();
   }
 
@@ -365,7 +425,7 @@
       faq("Do your cars come with a warranty?", "¿Los carros tienen garantía?", "Yes. Every car comes with a 3-Month / 3,000-Mile Drivetrain Warranty at no extra cost, except vehicles sold as-is. Each one is inspected and serviced in our shop first. Extended warranties are available when you finance.") +
       faq("What does your service shop do?", "¿Qué servicios ofrecen?", "PA State Inspection and Emissions, tires and brakes, shocks, struts and calipers, oil changes and exhaust work. We don't do transmission work. Service hours are Monday to Friday, 9 AM to 5 PM.") +
       faq("Do you speak Spanish?", "¿Hablan español?", "Sí. Our team speaks English and Spanish. Call or text us in whichever you prefer.") +
-      faq("Is the car I saw still available?", "¿Todavía está disponible?", "Our lot changes every week. Sold cars come off this site right away, but the fastest way to be sure is to call or text us before you drive over.") +
+      faq("Is the car I saw still available?", "¿Todavía está disponible?", "Our lot changes every week. Cars we have just sold stay up for a couple of weeks marked SOLD, so if it is not marked, it is still here. The fastest way to be sure is to call or text us before you drive over.") +
       "</div></section>" +
 
       '<section class="wrap visit" id="visit" aria-labelledby="visit-title" data-reveal>' +
@@ -391,7 +451,7 @@
       "</main>" + footer();
 
     bindHeader();
-    try { live = (await store.listVehicles(false)).filter((v) => v.status !== "sold"); }
+    try { live = (await store.listVehicles(false)).filter((v) => v.status !== "sold" || soldRecently(v)); }
     catch (e) { root.querySelector("#grid").innerHTML = '<div class="empty">Inventory is not available right now. Call ' + esc(S.phone) + ".</div>"; live = []; }
 
     /* budget slider */
@@ -528,15 +588,9 @@
       '<div class="two"><a class="btn btn-sm" href="' + tel(S.phone) + '">' + I.phone + "Call</a>" +
       '<a class="btn btn-sm" href="' + sms(S.textPhone || S.phone, msg) + '">' + I.sms + "Text</a></div>" +
       '<div class="two"><a class="btn btn-sm" href="' + sms(S.textPhone || S.phone, tdMsg) + '" data-ev="test_drive">' + I.cal + "Test drive</a>" +
-      (cfx ? '<a class="btn btn-sm" href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow" data-ev="carfax_click">' + I.doc + "Carfax</a>"
-           : '<button type="button" class="btn btn-sm" id="share-btn">' + I.share + "Share</button>") + "</div>" +
-      (cfx ? '<button type="button" class="btn btn-sm btn-wide" id="share-btn">' + I.share + "Share this car</button>" : "") +
+      '<button type="button" class="btn btn-sm" id="share-btn">' + I.share + "Share</button></div>" +
       '<p class="note">Call or text us at ' + esc(S.textPhone || S.phone) + ". Hablamos español.</p></div>") +
-      (cfxFacts.length ? '<section class="cfxchips" aria-labelledby="cfx-title">' +
-        '<h2 id="cfx-title">Vehicle history</h2>' +
-        '<ul>' + cfxFacts.map(([, t, tone]) => '<li' + (tone ? ' class="' + tone + '"' : "") + "><span>" + esc(t) + "</span></li>").join("") +
-        (cfx ? '<li class="more"><a href="' + esc(cfx) + '" target="_blank" rel="noopener nofollow" data-ev="carfax_click">View full CARFAX</a></li>' : "") +
-        "</ul></section>" : "") +
+      cfxCard(v, cfx, cfxFacts) +
       '<ul class="trust">' + trust.map(([ic, t]) => "<li>" + ic + "<span>" + esc(t) + "</span></li>").join("") + "</ul>" +
       "</aside></div>" +
       (spec.length ? '<section class="sec" data-reveal aria-labelledby="specs-title"><h2 id="specs-title">The details</h2><div class="specrows">' +

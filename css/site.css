@@ -483,15 +483,28 @@ body[data-page=home] .top:not(.scrolled) .lockup { opacity: 0; transform: transl
 .specrow b.nocaps { text-transform: none; letter-spacing: .01em; }
 
 /* History as chips, so the good news reads in one glance above the fold. */
-.vd-info .cfxchips { margin: 26px 0 0; }
-.vd-info .cfxchips h2 { font-family: var(--font-sans); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 12px; }
-.vd-info .cfxchips ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 9px; align-items: flex-start; align-content: flex-start; }
-.vd-info .cfxchips li { flex: 0 0 auto; white-space: nowrap; background: var(--surface-raised); border-radius: var(--radius-pill); padding: 8px 15px; font-size: 14px; font-weight: 600; color: #d6d6d6; }
-.vd-info .cfxchips li.good { background: var(--gold-soft); color: var(--ink); }
-.vd-info .cfxchips li.warn { background: var(--surface-raised); color: #e8b571; }
-.vd-info .cfxchips li.more { background: none; padding: 0; }
-.vd-info .cfxchips li.more a { display: inline-block; border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 8px 15px; color: var(--gold-text); text-decoration: none; }
-.vd-info .cfxchips li.more a:hover { border-color: var(--gold); }
+/* ---------- v12: Carfax history panel ---------- */
+/* White on purpose. The CARFAX badge kit is drawn for a light background,
+   and against the dark sidebar the panel reads as the official inset it is.
+   Blue sampled from the badge art so the header matches the decal under it. */
+.vd-info .cfxcard { margin: 26px 0 0; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, .34); }
+.vd-info .cfxcard header { display: flex; align-items: center; gap: 11px; background: #2d79bd; padding: 11px 16px; }
+.vd-info .cfxcard header img { width: 88px; height: auto; display: block; }
+.vd-info .cfxcard header h2 { margin: 0; font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fff; }
+.cfxbody { padding: 17px 18px 18px; }
+.cfxbody ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 13px; }
+.cfxbody li { display: flex; align-items: flex-start; gap: 11px; font-size: 14.5px; line-height: 1.35; color: #30363d; }
+.cfxbody li svg { flex: 0 0 auto; width: 19px; height: 19px; margin-top: 1px; color: #78818a; }
+.cfxbody li.good { color: #14181c; font-weight: 600; }
+.cfxbody li.good svg { color: #1a7f45; }
+.cfxbody li.warn svg { color: #c2721a; }
+/* The decal carries the 1-Owner claim, so the list never repeats it. */
+.cfx-owner { display: block; width: 138px; height: auto; margin: 16px auto 0; }
+.cfxbtn { display: block; margin: 16px 0 0; padding: 11px; border: 1px solid #d3d7db; border-radius: 9px; text-align: center; transition: border-color .18s, background .18s; }
+.cfxbtn img { width: 134px; height: auto; display: inline-block; vertical-align: middle; }
+.cfxbtn:hover, .cfxbtn:focus-visible { border-color: #2d79bd; background: #f3f8fc; }
+.cfxnote { margin: 11px 0 0; font-size: 11.5px; letter-spacing: .02em; text-align: center; color: #767d85; }
+@media (prefers-reduced-motion: reduce) { .cfxbtn { transition: none; } }
 
 /* Equipment as a dense build-sheet column set: no ticks, no boxes, no headers. */
 .eqlist { list-style: none; margin: 0; padding: 0; columns: 4; column-gap: 40px; }
@@ -508,3 +521,21 @@ body[data-page=home] .top:not(.scrolled) .lockup { opacity: 0; transform: transl
 .vd .sec h2 { font-size: clamp(26px, 2.4vw, 36px); margin: 0 0 24px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .vd .sec .lead { max-width: 74ch; }
 @media (min-width: 901px) { .vd .sec { margin-top: 56px; } }
+
+/* ---------- v11: recently sold cars stay on the grid ---------- */
+/* Readable but visibly out of the running: the photo drops back, the price
+   stays legible, and the SOLD flag does the talking. */
+.car.sold .ph img { filter: grayscale(.75) brightness(.62); }
+.car.sold:hover .ph img { filter: grayscale(.45) brightness(.72); }
+.car.sold .body h3, .car.sold .price { color: var(--ink-muted); }
+.car.sold .price { text-decoration: line-through; text-decoration-thickness: 1px; }
+.sticker.is-sold { background: var(--ink); color: var(--surface); letter-spacing: .14em; }
+@media (prefers-reduced-motion: reduce) { .car.sold .ph img, .car.sold:hover .ph img { transition: none; } }
+
+/* CARFAX Advantage Dealer badge, footer. Sits on its own line above the
+   legal strip so it reads as credential rather than decoration. */
+.foot-badges { display: flex; justify-content: center; padding: 26px 0 4px; }
+.foot-badges img { width: 124px; height: auto; opacity: .92; transition: opacity .18s; }
+.foot-badges a:hover img, .foot-badges a:focus-visible img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .foot-badges img { transition: none; } }
+.cfxempty { margin: 0; font-size: 14.5px; line-height: 1.4; color: #30363d; text-align: center; }
