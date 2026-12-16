@@ -381,7 +381,7 @@
 
       '<section class="strip" aria-label="Why R.A.S."><ul>' +
       "<li>" + I.shield + "Family-owned and operated</li>" +
-      "<li>" + I.dollar + "20+ years in the car business</li>" +
+      "<li>" + I.cal + "20+ years in the car business</li>" +
       "<li>" + I.wrench + "Licensed PA inspection station</li>" +
       "<li>" + I.talk + "Hablamos español</li>" +
       "</ul></section>" +
