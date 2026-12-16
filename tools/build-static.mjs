@@ -225,7 +225,7 @@ live.forEach((v) => { const k = v.body_style || "Other"; (byBody[k] = byBody[k] 
 const prices = live.map((v) => Number(v.price) || 0).filter(Boolean);
 const llms = `# ${S.name}
 
-> Family-owned used car dealership and licensed PA State Inspection station at ${S.street}, ${S.city}, ${S.state} ${S.zip}. Serving the Pittsburgh area for over 20 years, in English and Spanish. We sell quality pre-owned vehicles, work with buyers who have a Social Security number or an ITIN (financing subject to lender approval), and include a 3-Month / 3,000-Mile Drivetrain Warranty on every car except as-is specials.
+> Family-owned used car dealership and licensed PA State Inspection station at ${S.street}, ${S.city}, ${S.state} ${S.zip}. Serving the Pittsburgh area for over 20 years, in English and Spanish. We sell quality used cars, work with buyers who have a Social Security number or an ITIN (financing subject to lender approval), and include a 3-Month / 3,000-Mile Drivetrain Warranty on every car except as-is specials.
 
 ## Key facts
 

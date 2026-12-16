@@ -174,6 +174,16 @@
      so they never show on the public site even if one is still saved on a
      car. Factual ones (New Arrival, One Owner, AWD) pass through. */
   const RISKY_BADGE = /deal|reliab|excellent|must see|homegrown|fully equipped|fuel saver|best|guarantee|perfect|like new|no issues|mint/i;
+  /* A badge must agree with the Carfax facts saved on the car. "Clean
+     Carfax" on a car with a damage report, or "One Owner" on a car with
+     two, is the kind of thing a buyer can hold against the dealership. */
+  function contradictsCarfax(b, v) {
+    const acc = String(v.cfx_accidents || "").trim().toLowerCase();
+    const owners = Number(v.cfx_owners) || 0;
+    if (/carfax/i.test(b) && acc && acc !== "none") return true;
+    if (/one owner|1 owner|1-owner/i.test(b) && owners > 1) return true;
+    return false;
+  }
   function stickers(v, large) {
     if (v.status === "sold") return '<div class="stickers"><span class="sticker' + (large ? " lg" : "") + ' is-sold">Sold</span></div>';
     /* One badge on a card, two on the car's own page. Status beats marketing:
@@ -181,7 +191,7 @@
     const list = [];
     if (v.status === "pending") list.push("Sale pending");
     else if (v.as_is) list.push("As-is special");
-    (v.badges || []).filter((b) => b && !RISKY_BADGE.test(b)).forEach((b) => list.push(b));
+    (v.badges || []).filter((b) => b && !RISKY_BADGE.test(b) && !contradictsCarfax(b, v)).forEach((b) => list.push(b));
     const show = list.slice(0, large ? 2 : 1);
     if (!show.length) return "";
     return '<div class="stickers">' + show.map((b) => '<span class="sticker' + (large ? " lg" : "") + (b === "Sale pending" ? " is-pending" : "") + '">' + esc(b) + "</span>").join("") + "</div>";
@@ -373,7 +383,7 @@
       '<div class="hero-img"><img src="' + cover + '" alt="The R.A.S. Auto Sales showroom at 2225 Saw Mill Run Blvd with cars out front" width="1920" height="1036" fetchpriority="high"></div>' +
       '<div class="wrap copy">' +
       '<img class="hero-logo" src="assets/brand/ras-logo-stacked-on-dark.svg" width="380" height="236" alt="' + esc(S.name) + ': Sales and Service">' +
-      '<h1 id="hero-title"><span>Quality pre-owned</span> <span>vehicles</span></h1>' +
+      '<h1 id="hero-title"><span>Quality used cars</span> <span>in Pittsburgh</span></h1>' +
       '<p class="finance">Financing available</p>' +
       "<p class=\"hero-sub\">Family-owned dealership and service shop on Saw Mill Run Blvd in Pittsburgh. We inspect our vehicles in our own service bays before they go on sale.</p>" +
       '<div class="ctas"><a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a><a class="btn" href="#inventory">Browse the lot ' + I.arrow + "</a></div>" +
