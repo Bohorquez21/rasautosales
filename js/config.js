@@ -11,8 +11,8 @@ window.SITE_CONFIG = {
 
   // Preset badges staff can tap on in the admin. They can also type their own.
   badgePresets: [
-    "New Arrival", "One Owner", "Low Miles", "Clean Carfax", "Great Deal", "Price Drop",
-    "Just Serviced", "AWD / 4x4", "3rd Row", "Cash Special", "Must See", "Fuel Saver"
+    "New Arrival", "One Owner", "Low Miles", "Clean Carfax", "Price Drop", "Just Serviced",
+    "AWD / 4x4", "3rd Row", "Leather", "Moonroof", "Cash Special"
   ],
 
   // Defaults. Everything here can be changed later from Admin > Settings.
@@ -33,7 +33,7 @@ window.SITE_CONFIG = {
     instagram: "https://www.instagram.com/rasautosales/",
     creditAppUrl: "https://www.accreditapp.com/ACCreditApp_spf.aspx?ACCFX=124602o17681",
     whyBuy:
-      "Every vehicle in our inventory undergoes a multi-point inspection through our shop to ensure it's road-ready for you. We stand behind our cars with a 3-Month / 3,000-Mile Drivetrain Warranty included at no extra cost, and extended warranties are available when you finance. As a family-owned dealership, we've built our reputation on being a business the community can trust.",
+      "We inspect our vehicles in our own service shop before they go on sale. Vehicles not sold as-is include a 3-Month / 3,000-Mile Drivetrain Warranty at no extra cost (ask us for the full terms), and extended warranties are available when you finance. We are a family-owned dealership serving Pittsburgh in English and Spanish.",
     siteUrl: "https://rasauto51.com",
     carfaxPartner: "DVW_1",
 

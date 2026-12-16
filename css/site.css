@@ -539,3 +539,21 @@ body[data-page=home] .top:not(.scrolled) .lockup { opacity: 0; transform: transl
 .foot-badges a:hover img, .foot-badges a:focus-visible img { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .foot-badges img { transition: none; } }
 .cfxempty { margin: 0; font-size: 14.5px; line-height: 1.4; color: #30363d; text-align: center; }
+
+/* ===== v4: calmer, more professional pass (Dec 2026) ===== */
+/* Badges: top right corner, flat, no tilt, so the photo reads first. */
+.stickers { left: auto; right: 14px; top: 14px; align-items: flex-end; }
+.sticker, .sticker:nth-child(2n), .sticker:nth-child(3n), .car:hover .sticker { transform: none; transform-origin: center; }
+.sticker { background: rgba(20, 20, 20, .82); color: var(--gold-text); border: 1px solid rgba(197, 167, 95, .55); letter-spacing: .08em; font-size: 12px; padding: 6px 9px 5px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.sticker.lg { font-size: 14px; padding: 8px 12px 7px; }
+.sticker.is-pending { background: var(--danger); color: #fff; border-color: transparent; }
+.sticker.is-sold { background: var(--ink); color: var(--surface); border-color: transparent; }
+@media (max-width: 560px) { .stickers { left: auto; right: 8px; top: 8px; } .car .sticker { font-size: 10px; padding: 4px 6px 3px; } }
+
+/* Words in the financing tiles are longer than the old numbers. */
+.stat b { font-size: clamp(30px, 3.2vw, 46px); }
+
+/* Price disclosure under the grid and in the footer. */
+.price-note { color: var(--ink-muted); font-size: 14px; line-height: 1.5; margin: 22px 0 0; }
+.foot .disclaimer { color: var(--ink-muted); font-size: 13px; line-height: 1.55; max-width: 110ch; margin: 0 auto; padding: 8px 0 6px; text-align: center; border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 22px; }
+

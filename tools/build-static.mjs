@@ -153,7 +153,7 @@ function page(v) {
     (photos.length > 1 ? '<div class="thumbs">' + photos.slice(0, 12).map((p, i) => '<button aria-label="Photo ' + (i + 1) + '"><img src="' + esc(p.thumb || p.url) + '" alt="" loading="lazy"></button>').join("") + "</div>" : "") +
     "</div><aside class=\"vd-info\"><h1>" + esc(short) + "</h1>" +
     '<p class="sub">' + esc([v.trim, v.drivetrain, v.mileage ? miles(v.mileage) + " miles" : ""].filter(Boolean).join(" · ")) + "</p>" +
-    '<p class="price">' + (sold ? "Sold" : v.price ? money(v.price) : "Call for price") + "</p>" +
+    '<p class="price">' + (sold ? "Sold" : v.price ? money(v.price) + "<small>plus tax, title, registration and $349 doc fee</small>" : "Call for price") + "</p>" +
     (sold ? "" : '<div class="acts">' +
       (v.as_is ? "" : '<a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a>') +
       '<div class="two"><a class="btn btn-sm" href="tel:+1' + tel10 + '">Call ' + esc(S.phone) + "</a>" +
@@ -225,7 +225,7 @@ live.forEach((v) => { const k = v.body_style || "Other"; (byBody[k] = byBody[k] 
 const prices = live.map((v) => Number(v.price) || 0).filter(Boolean);
 const llms = `# ${S.name}
 
-> Family-owned used car dealership and licensed PA State Inspection station at ${S.street}, ${S.city}, ${S.state} ${S.zip}. Serving the Pittsburgh area for over 20 years, in English and Spanish. We sell quality used cars for less, finance buyers with a Social Security number or an ITIN, and include a 3-Month / 3,000-Mile Drivetrain Warranty on every car except as-is specials.
+> Family-owned used car dealership and licensed PA State Inspection station at ${S.street}, ${S.city}, ${S.state} ${S.zip}. Serving the Pittsburgh area for over 20 years, in English and Spanish. We sell quality pre-owned vehicles, work with buyers who have a Social Security number or an ITIN (financing subject to lender approval), and include a 3-Month / 3,000-Mile Drivetrain Warranty on every car except as-is specials.
 
 ## Key facts
 
@@ -236,9 +236,10 @@ const llms = `# ${S.name}
 - Sales hours: ${(S.salesHours || "").replace(/\n/g, "; ")}
 - Service hours: ${(S.serviceHours || "").replace(/\n/g, "; ")}
 - Languages: English and Spanish (hablamos español)
-- Financing: available with a Social Security number or an ITIN; provable income required; all credit types considered; extended warranties available when financing
+- Financing: available with a Social Security number or an ITIN; provable income required; many credit situations considered; subject to lender approval; extended warranties available when financing
 - Warranty: 3-Month / 3,000-Mile Drivetrain Warranty included on every vehicle except vehicles sold as-is
 - Service shop: PA State Inspection and Emissions, tires, brakes, shocks, struts, calipers, oil changes, exhaust. No transmission work.
+- Pricing: listed prices exclude tax, title, registration and a $349 documentary fee; all vehicles subject to prior sale
 - Vehicles in stock: ${live.length}${prices.length ? `, priced from ${money(Math.min(...prices))} to ${money(Math.max(...prices))}` : ""}
 
 ## Current inventory
@@ -249,8 +250,8 @@ ${Object.keys(byBody).sort().map((k) => `### ${k}\n\n` + byBody[k].map((v) =>
 
 ## Common questions
 
-- Can I get financed with an ITIN? Yes. ${S.name} finances with a Social Security number or an ITIN. Provable income is required and all credit types are considered.
-- How long does approval take? The application takes about 2 minutes and costs nothing. Approval usually comes back in 10 to 15 minutes and is good for 30 days on any vehicle on the lot.
+- Can I get financed with an ITIN? Yes. ${S.name} finances with a Social Security number or an ITIN. Provable income is required, and final approval comes from the lender.
+- How long does approval take? The online application is short and costs nothing. The lender makes the approval decision, and terms depend on credit and the vehicle chosen.
 - Do the cars come with a warranty? Yes, a 3-Month / 3,000-Mile Drivetrain Warranty at no extra cost, except vehicles sold as-is. Extended warranties are available when you finance.
 - Do they speak Spanish? Yes, the team speaks English and Spanish.
 - Where are they? ${S.street}, ${S.city}, ${S.state} ${S.zip}, on Route 51.

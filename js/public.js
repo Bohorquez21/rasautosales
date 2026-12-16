@@ -6,6 +6,10 @@
   const root = document.getElementById("site");
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let S = null;
+  /* PA dealer doc fee. Listed prices do not include it, so every price shown
+     carries this note. Change it here when the fee changes. */
+  const DOC_FEE = 349;
+  const PRICE_NOTE = "Prices exclude tax, title, registration and a $" + DOC_FEE + " documentary fee. All vehicles are subject to prior sale.";
 
   const digits = (p) => String(p || "").replace(/[^\d]/g, "");
   const tel = (p) => "tel:+1" + digits(p).slice(-10);
@@ -159,18 +163,28 @@
       "</div>" +
       '<div class="foot-logo"><img src="assets/brand/ras-logo-stacked-on-dark.svg" width="380" height="236" alt="' + esc(S.name) + '" loading="lazy"><p>Where value meets the road</p></div>' +
       '<div class="foot-badges"><a href="https://www.carfax.com/" target="_blank" rel="noopener nofollow" aria-label="CARFAX Advantage Dealer"><img src="assets/carfax/advantage.webp" alt="CARFAX Advantage Dealer" width="360" height="265" loading="lazy"></a></div>' +
+      '<p class="disclaimer">' + esc(PRICE_NOTE) + " Financing is subject to lender approval. Vehicle information and photos are provided in good faith; please confirm details, equipment and history with a salesperson before purchase. Warranty coverage is limited to the terms provided in writing at the time of sale.</p>" +
       '<div class="legal"><span>© ' + new Date().getFullYear() + " " + esc(S.name) + ", Inc. All rights reserved. Hablamos español.</span><a href=\"admin.html\">Staff login</a></div>" +
       "</div></footer>"
     );
   }
 
+  /* Badges that state an opinion or a quality promise ("Great Deal",
+     "Great Reliability") are claims the dealership would have to back up,
+     so they never show on the public site even if one is still saved on a
+     car. Factual ones (New Arrival, One Owner, AWD) pass through. */
+  const RISKY_BADGE = /deal|reliab|excellent|must see|homegrown|fully equipped|fuel saver|best|guarantee|perfect|like new|no issues|mint/i;
   function stickers(v, large) {
-    const list = (v.badges || []).filter(Boolean).slice(0, 3);
     if (v.status === "sold") return '<div class="stickers"><span class="sticker' + (large ? " lg" : "") + ' is-sold">Sold</span></div>';
-    if (v.status === "pending") list.unshift("Sale pending");
-    if (v.as_is) list.push("As-is special");
-    if (!list.length) return "";
-    return '<div class="stickers">' + list.map((b) => '<span class="sticker' + (large ? " lg" : "") + (b === "Sale pending" ? " is-pending" : "") + '">' + esc(b) + "</span>").join("") + "</div>";
+    /* One badge on a card, two on the car's own page. Status beats marketing:
+       a pending or as-is car shows that first. */
+    const list = [];
+    if (v.status === "pending") list.push("Sale pending");
+    else if (v.as_is) list.push("As-is special");
+    (v.badges || []).filter((b) => b && !RISKY_BADGE.test(b)).forEach((b) => list.push(b));
+    const show = list.slice(0, large ? 2 : 1);
+    if (!show.length) return "";
+    return '<div class="stickers">' + show.map((b) => '<span class="sticker' + (large ? " lg" : "") + (b === "Sale pending" ? " is-pending" : "") + '">' + esc(b) + "</span>").join("") + "</div>";
   }
 
   /* A sold car stays on the grid for a while so the lot looks like it moves
@@ -274,7 +288,7 @@
     root.querySelectorAll("[data-reveal]").forEach((sec) => {
       const parts = sec.querySelectorAll("h2, .lead, .reveal-item");
       if (!parts.length) return;
-      g.fromTo(parts, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .75, ease: "power3.out", stagger: .08, clearProps: "transform,opacity", scrollTrigger: { trigger: sec, start: "top 82%", once: true } });
+      g.fromTo(parts, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: "power2.out", stagger: .05, clearProps: "transform,opacity", scrollTrigger: { trigger: sec, start: "top 96%", once: true } });
     });
     revealCards();
     root.querySelectorAll(".stat b").forEach((b) => {
@@ -359,46 +373,47 @@
       '<div class="hero-img"><img src="' + cover + '" alt="The R.A.S. Auto Sales showroom at 2225 Saw Mill Run Blvd with cars out front" width="1920" height="1036" fetchpriority="high"></div>' +
       '<div class="wrap copy">' +
       '<img class="hero-logo" src="assets/brand/ras-logo-stacked-on-dark.svg" width="380" height="236" alt="' + esc(S.name) + ': Sales and Service">' +
-      '<h1 id="hero-title"><span>Quality used cars</span> <span>for less</span></h1>' +
-      '<p class="finance">We finance!</p>' +
-      "<p class=\"hero-sub\">Family-owned on Saw Mill Run Blvd. Every car is inspected and serviced in our own shop before it goes on the lot.</p>" +
+      '<h1 id="hero-title"><span>Quality pre-owned</span> <span>vehicles</span></h1>' +
+      '<p class="finance">Financing available</p>' +
+      "<p class=\"hero-sub\">Family-owned dealership and service shop on Saw Mill Run Blvd in Pittsburgh. We inspect our vehicles in our own service bays before they go on sale.</p>" +
       '<div class="ctas"><a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Apply for financing</a><a class="btn" href="#inventory">Browse the lot ' + I.arrow + "</a></div>" +
       "</div></section>" +
 
       '<section class="strip" aria-label="Why R.A.S."><ul>' +
-      "<li>" + I.shield + "Family-owned, 20+ years</li>" +
-      "<li>" + I.dollar + "Honest prices, no hidden fees</li>" +
-      "<li>" + I.wrench + "PA inspection station</li>" +
+      "<li>" + I.shield + "Family-owned and operated</li>" +
+      "<li>" + I.dollar + "20+ years in the car business</li>" +
+      "<li>" + I.wrench + "Licensed PA inspection station</li>" +
       "<li>" + I.talk + "Hablamos español</li>" +
       "</ul></section>" +
 
       '<section class="wrap inv" id="inventory" aria-labelledby="inv-title" data-reveal>' +
-      '<div class="inv-head"><div><h2 id="inv-title">On the lot</h2><p class="lead muted" style="margin-top:18px">Real cars, real prices. Set your budget and see what fits.</p></div>' +
+      '<div class="inv-head"><div><h2 id="inv-title">On the lot</h2><p class="lead muted" style="margin-top:18px">Our current inventory. Set a budget to narrow it down.</p></div>' +
       '<div class="budget reveal-item"><label for="budget" class="row"><span>Show cars up to</span><output id="budget-out" for="budget">$-</output></label>' +
       '<input id="budget" type="range" min="0" max="0" step="500" aria-describedby="count">' +
       '<div class="ends"><span id="b-min"></span><span id="count" aria-live="polite"></span><span id="b-max"></span></div></div></div>' +
       '<div class="filters" role="group" aria-label="Body style" id="chips"></div>' +
       '<div class="grid" id="grid"><div class="empty">Loading the lot...</div></div>' +
+      '<p class="price-note">' + esc(PRICE_NOTE) + "</p>" +
       "</section>" +
 
       '<section class="finance-sec" id="financing" aria-labelledby="fin-title" data-reveal><div class="wrap inner">' +
-      '<div><h2 id="fin-title">We finance</h2>' +
-      '<p class="lead">Apply once, then pick any car on our lot. We finance with a Social Security number or an ITIN, and all you need is provable income. We work with all types of credit.</p>' +
+      '<div><h2 id="fin-title">Financing</h2>' +
+      '<p class="lead">We work with buyers who have a Social Security number or an ITIN, across many credit situations. Provable income is required, and our team will walk you through every step, in English or Spanish.</p>' +
       "</div>" +
       '<div class="stats">' +
-      '<div class="stat reveal-item"><b>10-15 min</b><span>Average approval time</span></div>' +
-      '<div class="stat reveal-item"><b>96%</b><span>Of applicants approved</span></div>' +
-      '<div class="stat reveal-item"><b>2 min</b><span>To apply for a vehicle</span></div>' +
       '<div class="stat reveal-item"><b>$0</b><span>Cost to apply</span></div>' +
+      '<div class="stat reveal-item"><b>Online</b><span>Secure lender application</span></div>' +
+      '<div class="stat reveal-item"><b>SSN or ITIN</b><span>Both accepted</span></div>' +
+      '<div class="stat reveal-item"><b>EN / ES</b><span>Help in English or Spanish</span></div>' +
       "</div>" +
-      '<div class="fine reveal-item"><p>Your application is good for 30 days and for any vehicle on our lot. Extended warranties are available when you finance.</p><a class="btn" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Start my application ' + I.arrow + "</a></div>" +
+      '<div class="fine reveal-item"><p>Financing is subject to lender approval. Rates and terms depend on credit and the vehicle you choose. Extended warranties are available when you finance.</p><a class="btn" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener">Start my application ' + I.arrow + "</a></div>" +
       "</div></section>" +
 
       '<section class="wrap shop" id="service" aria-labelledby="shop-title" data-reveal>' +
       '<div class="photo reveal-item"><img src="assets/inventory/car13.jpg" alt="A black Ford Expedition on the R.A.S. lot in front of the service bays" width="960" height="720" loading="lazy"></div>' +
       '<div><h2 id="shop-title">Our own shop</h2>' +
-      '<p class="lead">We sell quality used cars for less, and every one of them goes through our service bays before it goes on sale. Our shop is a licensed PA State Inspection and Emissions station.</p>' +
-      '<div class="warranty reveal-item"><b>3 months<br>3,000 miles</b><p>Drivetrain warranty included at no extra cost on every car we sell, except as-is specials. Extended warranties are available when you finance.</p></div>' +
+      '<p class="lead">We inspect our vehicles in our own service bays before they go on sale. Our shop is a licensed PA State Inspection and Emissions station.</p>' +
+      '<div class="warranty reveal-item"><b>3 months<br>3,000 miles</b><p>Drivetrain warranty included at no extra cost on every car we sell, except as-is specials. Ask us for the full warranty terms. Extended warranties are available when you finance.</p></div>' +
       '<ul class="services reveal-item">' +
       "<li><strong>PA State Inspection and Emissions</strong><span>Licensed safety inspections and emissions testing</span></li>" +
       "<li><strong>Tires and brakes</strong><span>Tire sales, mounting, rotation and full brake service</span></li>" +
@@ -411,21 +426,21 @@
       '<section class="wrap about" aria-labelledby="about-title" data-reveal><div class="grid2">' +
       '<div class="reveal-item"><p class="years" aria-hidden="true">20+<small>Years in the car business</small></p></div>' +
       '<div class="letter"><h2 id="about-title">A family business</h2>' +
-      '<p class="reveal-item">At R.A.S. Auto Sales, our goal is simple: give you a high-quality, reliable used car at a fair price, and make buying it honest and easy. We price our cars below the competition without cutting corners on quality.</p>' +
-      '<p class="reveal-item">We have spent more than 20 years in this business, selling cars and fixing them. That is why every vehicle is thoroughly inspected in our shop, and why our team can handle a wide range of repair and maintenance work after you drive away.</p>' +
-      '<p class="reveal-item">We are a family business, and we treat you like one of ours. Come by, ask anything, in English or in Spanish. We want you to drive off confident.</p>' +
+      '<p class="reveal-item">At R.A.S. Auto Sales, our goal is simple: offer quality used vehicles at fair prices, and make the buying process clear and straightforward.</p>' +
+      '<p class="reveal-item">We have spent more than 20 years in this business, selling cars and servicing them. That is why we inspect our vehicles in our own shop, and why our service team is here for maintenance and repairs after the sale.</p>' +
+      '<p class="reveal-item">We are a family business, and we treat you like one of ours. Come by, ask anything, in English or in Spanish. We want you to make your decision with confidence.</p>' +
       '<p class="sign reveal-item">The R.A.S. family</p></div>' +
       "</div></section>" +
 
       '<section class="wrap faq" id="faq" aria-labelledby="faq-title" data-reveal>' +
       '<div><h2 id="faq-title">Good questions</h2><p class="lead muted" style="margin-top:18px">Still wondering? Call <a class="link" href="' + tel(S.phone) + '">' + esc(S.phone) + "</a> or text " + esc(S.textPhone || S.phone) + ".</p></div>" +
       '<div class="reveal-item">' +
-      faq("Can I get financed with an ITIN?", "¿Financian con ITIN?", "Yes. We finance with a Social Security number or an ITIN. All you need is provable income, and we work with all types of credit.", true) +
-      faq("How long does approval take?", "¿Cuánto tarda la aprobación?", "The application takes about 2 minutes and costs nothing. Average approval time is 10 to 15 minutes, and your approval is good for 30 days on any vehicle on our lot.") +
-      faq("Do your cars come with a warranty?", "¿Los carros tienen garantía?", "Yes. Every car comes with a 3-Month / 3,000-Mile Drivetrain Warranty at no extra cost, except vehicles sold as-is. Each one is inspected and serviced in our shop first. Extended warranties are available when you finance.") +
+      faq("Can I get financed with an ITIN?", "¿Financian con ITIN?", "Yes. We work with buyers who have a Social Security number or an ITIN. Provable income is required, and final approval comes from the lender.", true) +
+      faq("How long does approval take?", "¿Cuánto tarda la aprobación?", "The online application is short and costs nothing. The lender makes the approval decision, and terms depend on your credit and the vehicle you choose. We will keep you updated along the way.") +
+      faq("Do your cars come with a warranty?", "¿Los carros tienen garantía?", "Yes. Every car comes with a 3-Month / 3,000-Mile Drivetrain Warranty at no extra cost, except vehicles sold as-is. Ask us for the full warranty terms. Extended warranties are available when you finance.") +
       faq("What does your service shop do?", "¿Qué servicios ofrecen?", "PA State Inspection and Emissions, tires and brakes, shocks, struts and calipers, oil changes and exhaust work. We don't do transmission work. Service hours are Monday to Friday, 9 AM to 5 PM.") +
       faq("Do you speak Spanish?", "¿Hablan español?", "Sí. Our team speaks English and Spanish. Call or text us in whichever you prefer.") +
-      faq("Is the car I saw still available?", "¿Todavía está disponible?", "Our lot changes every week. Cars we have just sold stay up for a couple of weeks marked SOLD, so if it is not marked, it is still here. The fastest way to be sure is to call or text us before you drive over.") +
+      faq("Is the car I saw still available?", "¿Todavía está disponible?", "Our inventory changes every week, and all vehicles are subject to prior sale. Recently sold cars stay up for a short time marked SOLD. Please call or text us to confirm before you drive over.") +
       "</div></section>" +
 
       '<section class="wrap visit" id="visit" aria-labelledby="visit-title" data-reveal>' +
@@ -445,7 +460,7 @@
       '<div><label for="td-car">Car</label><select id="td-car"><option value="">Not sure yet, help me choose</option></select></div>' +
       '<div><label for="td-day">When</label><select id="td-day"><option>Today</option><option>Tomorrow</option><option>This weekend</option><option>Next week</option></select></div>' +
       '<div class="perf" aria-hidden="true"></div>' +
-      '<button type="submit">Send as a text</button><p class="hint" id="td-hint">Opens your messaging app with the text ready to send.</p>' +
+      '<button type="submit">Send as a text</button><p class="hint" id="td-hint">Opens your messaging app with the text ready to send. By texting us, you agree we may reply by text or call about your request.</p>' +
       "</form></div>" +
       "</div></section>" +
       "</main>" + footer();
@@ -581,7 +596,7 @@
       '<aside class="vd-info">' +
       "<h1>" + esc(short) + "</h1>" +
       '<p class="sub">' + esc([v.trim, driveLabel(v), v.mileage ? L.miles(v.mileage) + " miles" : ""].filter(Boolean).join(" · ")) + "</p>" +
-      '<p class="price" style="margin:0">' + (sold ? "Sold" : v.price ? L.money(v.price) + "<small>plus tax and fees</small>" : "Call for price") + "</p>" +
+      '<p class="price" style="margin:0">' + (sold ? "Sold" : v.price ? L.money(v.price) + "<small>plus tax, title, registration and $" + DOC_FEE + " doc fee</small>" : "Call for price") + "</p>" +
       (sold ? '<p>This one found a new home. <a class="link" href="index.html#inventory">See what is on the lot now</a></p>' :
       '<div class="acts">' +
       (v.as_is ? "" : '<a class="btn btn-gold" href="' + esc(S.creditAppUrl) + '" target="_blank" rel="noopener" data-ev="apply_financing">Apply for financing</a>') +
