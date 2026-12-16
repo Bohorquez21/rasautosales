@@ -377,7 +377,8 @@ body[data-page=home] .top:not(.scrolled) .lockup { opacity: 0; transform: transl
 .foot-logo p { margin: 0; font-family: var(--font-display); text-transform: uppercase; letter-spacing: .26em; color: var(--ink-muted); font-size: 13px; padding-left: .26em; }
 .foot .cols strong { font-family: var(--font-sans); font-weight: 700; text-transform: none; letter-spacing: .01em; font-size: 17px; }
 /* keep the value strip readable rather than tiny tracked caps */
-.strip li { font-family: var(--font-sans); font-weight: 700; font-size: 17px; letter-spacing: .01em; text-transform: none; }
+.strip li { font-family: var(--font-sans); font-weight: 700; font-size: 16px; letter-spacing: .07em; text-transform: uppercase; }
+@media (max-width: 560px) { .strip li { font-size: 13px; letter-spacing: .05em; } }
 
 /* ---------- cookie consent ---------- */
 .cookie-bar { position: fixed; left: 50%; bottom: 16px; transform: translate(-50%, 140%); z-index: 60; width: min(680px, calc(100% - 32px));
